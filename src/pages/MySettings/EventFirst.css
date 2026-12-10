@@ -11,7 +11,7 @@
 .ef__table .hot-table__th, .ef__table .hot-table__td { border-color: var(--slateBorderMild); }
 /* One-line rows: 52px */
 .ef__table .hot-table__td { height: 52px; }
-/* Bell / Sound / Desktop (the last three columns): no side padding, the 70px is all column */
+/* In-app / Sound / Desktop (the last three columns): no side padding, the 70px is all column */
 .ef__table .hot-table__th:nth-last-child(-n+3), .ef__table .hot-table__td:nth-last-child(-n+3) { padding-left: 0; padding-right: 0; }
 
 /* Option 2: 800px wide; name over its channels; an edit icon opens the channel menu */
@@ -19,10 +19,13 @@
 .notif__body:has(.ef__section--narrow) { --notif-max-width: 800px; }
 .ef__stack { display: flex; flex-direction: column; gap: var(--spacing05); padding: var(--spacing3) 0; white-space: normal; }
 .ef__chanline { display: inline-flex; align-items: center; gap: var(--spacing1); }
-/* Edit icon after the channel list: hidden until the row is hovered, focused, or its menu is open */
-/* The 28px icon button hangs 4px over the 20px text line, so the line stays text-height */
-.ef__edit { display: inline-flex; margin: calc(-1 * var(--spacing1)) 0; opacity: 0; transition: opacity 120ms ease; }
-.hot-table__row:hover .ef__edit, .ef__edit:focus-within, .ef__edit--open { opacity: 1; }
+/* The dot and "Edit" link: hidden (space kept, so nothing shifts) until the row is hovered, focused, or the menu is open */
+.ef__edit, .ef__dot { display: inline-flex; opacity: 0; transition: opacity 120ms ease; }
+.hot-table__row:hover :is(.ef__edit, .ef__dot), .hot-table__row:focus-within :is(.ef__edit, .ef__dot), .ef__chanline:has(.ef__edit--open) :is(.ef__edit, .ef__dot) { opacity: 1; }
+.ef__link { padding: 0; border: 0; background: none; color: var(--blueTextTitle); cursor: pointer; }
+.ef__link:hover { text-decoration: underline; }
+.ef__link:focus-visible { outline: 2px solid var(--blueBorderDefault); outline-offset: 2px; border-radius: var(--radius6); }
+
 .ef__table .hot-table__td:has(.ef__edit) { overflow: visible; }
 
 /* Channel dropdown on each event */
@@ -45,7 +48,7 @@
 /* Option 1: dropdowns sit against the right edge of the Channels column, next to the checkboxes */
 .ef__table .hot-table__td:has(.ef__channels) { text-align: right; }
 .ef__table .ef__channels { display: inline-flex; justify-content: flex-end; }
-/* No right padding: the dropdown's right edge is the column edge; the Bell checkbox's centring gives the gap */
+/* No right padding: the dropdown's right edge is the column edge; the In-app checkbox's centring gives the gap */
 .ef__table .hot-table__td:has(.ef__channels) { padding-right: 0; }
 
 /* Divider under the "All channels" row of the channel Dropdown */

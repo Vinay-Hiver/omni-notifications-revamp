@@ -14,7 +14,7 @@ import './MySettingsPage.css'
 
 type Section = 'compose' | 'personal' | 'notifications'
 
-export function MySettingsPage({ approach = 1, onNavChange, onMenuSelect }: { approach?: Approach; onNavChange?: (id: string) => void; onMenuSelect?: (menu: 'user' | 'help', id: string) => void }) {
+export function MySettingsPage({ approach = 1, onApproachChange, onNavChange, onMenuSelect }: { approach?: Approach; onApproachChange?: (a: Approach) => void; onNavChange?: (id: string) => void; onMenuSelect?: (menu: 'user' | 'help', id: string) => void }) {
   const [section, setSection] = useState<Section>('notifications')
 
   return (
@@ -43,7 +43,7 @@ export function MySettingsPage({ approach = 1, onNavChange, onMenuSelect }: { ap
             <p className="text-body-md-regular my-settings__subtle">Not designed yet.</p>
           </main>
         )}
-        {section === 'notifications' && <NotificationSettings approach={approach} />}
+        {section === 'notifications' && <NotificationSettings approach={approach} onApproachChange={onApproachChange} />}
       </div>
     </PageLayout>
   )

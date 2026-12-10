@@ -48,7 +48,7 @@ export const TONES: Tone[] = [
 export type DeliveryMethod = 'bell' | 'sound' | 'desktop';
 
 export const DELIVERY_METHODS: { id: DeliveryMethod; label: string }[] = [
-  { id: 'bell',    label: 'Bell' },
+  { id: 'bell',    label: 'In-app' },
   { id: 'sound',   label: 'Sound' },
   { id: 'desktop', label: 'Desktop' },
 ];
@@ -74,7 +74,7 @@ export interface NotificationEvent {
   name: string;
   category: EventCategory;
   description: string;
-  /** Starting Bell/Sound/Desktop on every channel. */
+  /** Starting In-app/Sound/Desktop on every channel. */
   defaults: Delivery;
 }
 

@@ -1,6 +1,6 @@
-// Notification settings: one page per approach (/approach-1, -2, -3), each with Option tabs top right.
-// Approach 1: one channel open at a time. Approach 2: event first (./EventFirst.tsx). Approach 3: not built yet.
-// Data: ./notificationsData.ts. Each event only has Bell / Sound / Desktop checkboxes; tones are their own section.
+// Notification settings: one page per approach (/approach-1 … -4). Top right: the approach switcher, plus Option tabs when an approach has more than one.
+// 1 Channel first: one channel open at a time. 2 Event first - A: group cards; 3 Event first - B: tables (both ./EventFirst.tsx). 4 Hybrid: not built yet.
+// Data: ./notificationsData.ts. Each event only has In-app / Sound / Desktop checkboxes; tones are their own section.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Tabs } from '../../components/Tabs'
 import { Table, type TableColumn } from '../../components/Table'
@@ -15,22 +15,21 @@ import {
 } from './notificationsData'
 import { SectionTitle, Tones, initialTones } from './NotificationParts'
 import { EventTables, EventGroupCards } from './EventFirst'
+import { ApproachSwitcher } from './ApproachSwitcher'
 import './NotificationSettings.css'
 
-export type Approach = 1 | 2 | 3
+export type Approach = 1 | 2 | 3 | 4
 type Key = `${ChannelId}:${EventId}`
 type Settings = Record<Key, Delivery>
 
-/** Options per approach, shown in the switcher top right. Option 1 of approaches 2 and 3 is not built yet. */
+/** Options per approach; Option tabs show only when an approach has more than one. Hybrid (4) is not built yet. */
 const OPTIONS: Record<Approach, { value: string; label: string; render: () => ReactNode }[]> = {
   1: [
     { value: '1', label: 'Option 1', render: () => <ChannelSummary /> },
   ],
-  2: [
-    { value: '1', label: 'Option 1', render: () => <EventGroupCards /> },
-    { value: '2', label: 'Option 2', render: () => <EventTables /> },
-  ],
-  3: [{ value: '1', label: 'Option 1', render: () => <NotBuilt /> }],
+  2: [{ value: '1', label: 'Option 1', render: () => <EventGroupCards /> }],
+  3: [{ value: '1', label: 'Option 1', render: () => <EventTables /> }],
+  4: [{ value: '1', label: 'Option 1', render: () => <NotBuilt /> }],
 }
 
 const NotBuilt = () => <p className="text-body-md-regular my-settings__subtle">Not built yet.</p>
@@ -42,9 +41,11 @@ const initialSettings = (): Settings =>
   Object.fromEntries(ROWS.map((r) => [r.key, { ...NOTIFICATION_EVENTS[r.event].defaults }])) as Settings
 
 /** One page per approach (/approach-1, -2, -3); its options switch from the tabs top right, in the heading bar. */
-export function NotificationSettings({ approach = 1 }: { approach?: Approach }) {
+export function NotificationSettings({ approach = 1, onApproachChange }: { approach?: Approach; onApproachChange?: (a: Approach) => void }) {
   const options = OPTIONS[approach]
   const [option, setOption] = useState(options[0].value)
+  // A new approach starts on its first option
+  useEffect(() => setOption(OPTIONS[approach][0].value), [approach])
   const current = options.find((o) => o.value === option) ?? options[0]
   return (
     <div className="notif">
@@ -52,7 +53,12 @@ export function NotificationSettings({ approach = 1 }: { approach?: Approach }) 
       <PageBar
         title="Notifications Settings"
         // Switcher only when an approach has more than one option
-        action={options.length > 1 ? <Tabs tabs={options.map(({ value, label }) => ({ value, label }))} value={current.value} onChange={setOption} /> : undefined}
+        action={
+          <span className="notif__bar-actions">
+            {options.length > 1 && <Tabs tabs={options.map(({ value, label }) => ({ value, label }))} value={current.value} onChange={setOption} />}
+            {onApproachChange && <ApproachSwitcher value={approach} onChange={onApproachChange} />}
+          </span>
+        }
       />
       {/* key: each option starts from its own fresh state */}
       <div className={`notif__body notif__body--a${approach}`} key={`${approach}-${current.value}`}>{current.render()}</div>
@@ -65,7 +71,7 @@ type Row = (typeof ROWS)[number]
 /* ---------- Approach 1 › Option 1: one channel open at a time ---------- */
 
 /** Only one channel opens at a time (Email to start) and only the open one shows checkboxes. */
-/** The "Events | Bell | Sound | Desktop" label row at the top of an open card, drawn as the Table's first row. */
+/** The "Events | In-app | Sound | Desktop" label row at the top of an open card, drawn as the Table's first row. */
 type LabelRow = { kind: 'labels'; key: string }
 type SummaryRow = Row | LabelRow
 const isLabelRow = (r: SummaryRow): r is LabelRow => 'kind' in r
@@ -83,7 +89,7 @@ function ChannelSummary() {
   return (
     <>
       <section className="notif__section">
-        <SectionTitle title="Notifications" text="Open a channel to choose Bell, Sound and Desktop for each notification." />
+        <SectionTitle title="Notifications" text="Open a channel to choose In-app, Sound and Desktop for each notification." />
         <div className="notif__cards">
           {CHANNELS.map((c) => {
             const rows = ROWS.filter((r) => r.channel === c.id)

@@ -7,6 +7,7 @@
 .notif__body--a1 { --notif-max-width: 800px; }
 .notif__body--a2 { --notif-max-width: 1000px; }
 .notif__body--a3 { --notif-max-width: 1000px; }
+.notif__body--a4 { --notif-max-width: 1000px; }
 .notif__channel { display: inline-flex; align-items: center; gap: var(--spacing2); }
 /* Event name lines up with the channel name above it (chevron 16 + gap 8) */
 .notif__event { display: inline-flex; align-items: center; gap: var(--spacing1); padding-left: var(--spacing6); color: var(--slateTextBody); }
@@ -38,7 +39,7 @@
 .notif__allrow .hot-table-wrap { border-color: transparent; border-radius: 0; border-bottom-color: var(--slateBorderMild); background: transparent; }
 .notif__allrow .hot-table__th { background: transparent; border-bottom: 0; }
 .notif__muted { color: var(--slateTextSubtle); }
-/* Approach 1: the Events | Bell | Sound | Desktop label row (first body row) is shorter than an event row */
+/* Approach 1: the Events | In-app | Sound | Desktop label row (first body row) is shorter than an event row */
 .notif__summary-table .hot-table__row:first-child, .notif__summary-table .hot-table__row:first-child .hot-table__td { height: 44px; }
 /* Approach 1: no lines between notifications; only the line under the Events row stays */
 .notif__summary-table .hot-table__row:not(:first-child) .hot-table__td { border-bottom: 0; }
@@ -85,3 +86,9 @@
 .notif__summary-table .hot-table__row:first-child .hot-table__td { position: relative; border-bottom-color: transparent; }
 .notif__summary-table .hot-table__row:first-child .hot-table__td::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--slateBorderMild); }
 .notif__summary-table .hot-table__row:first-child .hot-table__td:first-child::after { left: calc(var(--spacing5) + var(--spacing6)); }
+
+/* Heading bar, top right: Option tabs (when there are several), then the approach switcher */
+.notif__bar-actions { display: inline-flex; align-items: center; gap: var(--spacing3); }
+.notif__switcher { display: inline-flex; }
+.notif__switcher > .hot-btn { min-width: 160px; justify-content: space-between; }
+.notif__switcher-menu { width: 200px; }

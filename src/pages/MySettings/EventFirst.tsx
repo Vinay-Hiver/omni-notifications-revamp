@@ -1,5 +1,5 @@
 // Approach 2: event first. One row per notification type; a Channels dropdown on each picks which inboxes it applies to.
-// Option 1: grouped tables with Bell / Sound / Desktop checkbox columns.
+// Option 1: grouped tables with In-app / Sound / Desktop checkbox columns.
 // Option 2: a card per group; each row lists its channels as subtext, and an edit icon (on row hover) changes them.
 import { useRef, useState, type RefObject } from 'react'
 import { Table, type TableColumn } from '../../components/Table'
@@ -61,7 +61,7 @@ function ChannelSelect({ event, value, onChange, buttonLabel, variant = 'seconda
   /** Text on the button; defaults to the picked channels */
   buttonLabel?: string
   variant?: 'secondary' | 'ghost'
-  /** A small edit icon instead of a labelled button (Option 2: shown on row hover) */
+  /** An "Edit" text link instead of a labelled button (Event first - A) */
   editIcon?: boolean
   /** Element the menu opens under; defaults to the button. Pass a steady one so the menu doesn't move as the label changes. */
   anchorRef?: RefObject<HTMLElement | null>
@@ -75,7 +75,8 @@ function ChannelSelect({ event, value, onChange, buttonLabel, variant = 'seconda
   return (
     <span ref={ref} className={editIcon ? `ef__edit${open ? ' ef__edit--open' : ''}` : 'my-settings__select ef__channels'}>
       {editIcon ? (
-        <Button variant="ghost" size="xs" iconOnly aria-label={`Edit channels for ${NOTIFICATION_EVENTS[event].name}`} onClick={() => setOpen((o) => !o)}><Icon name="edit" size={14} /></Button>
+        // HOT has no link-style Button; a plain button styled with tokens stands in
+        <button type="button" className="text-body-sm-medium ef__link" aria-haspopup="true" aria-expanded={open} aria-label={`Edit channels for ${NOTIFICATION_EVENTS[event].name}`} onClick={() => setOpen((o) => !o)}>Edit</button>
       ) : (
         <Button variant={variant} size="sm" iconRight={<Icon name="chevrondown" size={16} />} aria-label={`Channels for ${NOTIFICATION_EVENTS[event].name}: ${label}`} onClick={() => setOpen((o) => !o)}>{label}</Button>
       )}
@@ -182,36 +183,44 @@ export function EventTables() {
 
 /* ---------- Channel subtext with a hover edit icon (used by Option 2) ---------- */
 
-// Channel subtext: "Channels:" label, then style C ("name the exception"):
-// none on → "None (notifications off)"; one on, or a one-channel notification → "Only Email";
-// every channel it has → "All"; all but one → "All except WhatsApp"; otherwise → "Chat and Slack"
+// Channel subtext, no "Channels:" label; the value says the scope ("name the exception"):
+// none on → "Notifications off"; one on, or a one-channel notification → "Only Email";
+// every channel it has → "All channels"; all but one → "All except WhatsApp"; otherwise → "Chat and Slack"
 function exceptionLabel(available: ChannelId[], picked: ChannelId[]) {
   const names = (ids: ChannelId[]) => {
     const n = LABEL_ORDER.filter((c) => ids.includes(c)).map(channelName)
     return n.length === 1 ? n[0] : `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}`
   }
   const missing = available.filter((c) => !picked.includes(c))
-  if (picked.length === 0) return 'None (notifications off)'
+  if (picked.length === 0) return 'Notifications off'
   if (available.length === 1 || picked.length === 1) return `Only ${names(picked)}`
-  if (missing.length === 0) return 'All'
+  if (missing.length === 0) return 'All channels'
   if (missing.length === 1) return `All except ${channelName(missing[0])}`
   return names(picked)
 }
 
-/** The channel subtext plus its edit icon. The menu opens under the line's left edge, which stays put while the label changes. */
-function ChannelLine({ id, value, onChange }: { id: EventId; value: ChannelId[]; onChange: (v: ChannelId[]) => void }) {
+/** The channel subtext, a dot, then the "Edit" link. The menu opens under the line's left edge, which stays put while the label changes. */
+function ChannelLine({ id, value, delivery, onChange }: { id: EventId; value: ChannelId[]; delivery: Delivery; onChange: (v: ChannelId[]) => void }) {
+  // Off when no channel is picked, or when In-app, Sound and Desktop are all unticked
+  const off = value.length === 0 || !Object.values(delivery).some(Boolean)
   const lineRef = useRef<HTMLSpanElement>(null)
   return (
     <span ref={lineRef} className="ef__chanline">
-      <span className="text-body-sm-regular ef__desc">Channels: {exceptionLabel(getChannelsForEvent(id), value)}</span>
-      <ChannelSelect event={id} value={value} editIcon anchorRef={lineRef} onChange={onChange} />
+      <span className="text-body-sm-regular ef__desc">{off ? 'Notifications off' : exceptionLabel(getChannelsForEvent(id), value)}</span>
+      {/* A notification that only one channel has: nothing to choose, so no Edit */}
+      {getChannelsForEvent(id).length > 1 && (
+        <>
+          <span className="text-body-sm-regular ef__desc ef__dot" aria-hidden>·</span>
+          <ChannelSelect event={id} value={value} editIcon anchorRef={lineRef} onChange={onChange} />
+        </>
+      )}
     </span>
   )
 }
 
 /* ---------- Option 2: a card per group (canvas Look 2) ---------- */
 
-// Each group is its own HOT Table, kept with its card chrome: grey header with the group name and Bell / Sound / Desktop,
+// Each group is its own HOT Table, kept with its card chrome: grey header with the group name and In-app / Sound / Desktop,
 // faint lines between rows. Group names use body/md/medium, notification names body/md/regular.
 export function EventGroupCards() {
   const { settings, set, channels, setEventChannels } = useEventSettings()
@@ -229,7 +238,7 @@ export function EventGroupCards() {
               render: (r) => (
                 <span className="ef__stack">
                   <EventName id={r.id} regular />
-                  <ChannelLine id={r.id} value={channels[r.id]} onChange={(v) => setEventChannels(r.id, v)} />
+                  <ChannelLine id={r.id} value={channels[r.id]} delivery={settings[r.id]} onChange={(v) => setEventChannels(r.id, v)} />
                 </span>
               ),
             },
