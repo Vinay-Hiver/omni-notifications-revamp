@@ -1,0 +1,76 @@
+/* Notification settings. HOT tokens only; layout comes from Table. */
+.notif { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+/* Body: 16px top/bottom; 20px sides to line up with the PageBar title (bar padding is --spacing5) */
+.notif__body { flex: 1; overflow-y: auto; padding: var(--spacing4) var(--spacing5); display: flex; flex-direction: column; gap: var(--spacing6); }
+.notif__section { display: flex; flex-direction: column; gap: var(--spacing4); max-width: var(--notif-max-width); }
+/* Max width per approach: change one without touching the others */
+.notif__body--a1 { --notif-max-width: 800px; }
+.notif__body--a2 { --notif-max-width: 1000px; }
+.notif__body--a3 { --notif-max-width: 1000px; }
+.notif__channel { display: inline-flex; align-items: center; gap: var(--spacing2); }
+/* Event name lines up with the channel name above it (chevron 16 + gap 8) */
+.notif__event { display: inline-flex; align-items: center; gap: var(--spacing1); padding-left: var(--spacing6); color: var(--slateTextBody); }
+.notif__info { display: inline-flex; color: var(--slateIconsSubtle); cursor: help; }
+.notif__tone { display: inline-flex; align-items: center; gap: var(--spacing1); }
+.notif__expand { display: flex; align-items: center; gap: var(--spacing2); min-height: 40px; padding: var(--spacing2) 0; border: 0; background: none; font: inherit; color: var(--slateTextTitle); cursor: pointer; text-align: left; }
+/* Column head and row cells are both centred, so header and row checkboxes line up */
+.notif__col-head { display: flex; flex-direction: column; align-items: center; gap: var(--spacing05); width: 100%; padding: var(--spacing2) 0; font: var(--text-body-sm-medium); color: var(--slateTextSubtle); }
+.notif__cell { display: flex; justify-content: center; width: 100%; }
+/* Collapsed card has no rows: hide the header divider (transparent, so the header keeps its height and nothing shifts) */
+.notif__card.notif__closed .hot-table__th { border-bottom-color: transparent; }
+.notif__card thead { cursor: pointer; }
+/* 8px between channel cards (section title keeps its 16px) */
+.notif__cards { display: flex; flex-direction: column; gap: var(--spacing2); }
+/* Event rows 48px (Table default is 64px) */
+.notif__card .hot-table__row, .notif__card .hot-table__td { height: 48px; }
+/* Channel cards: mild border for the outline and dividers (Table default is BorderLight) */
+.notif__card .hot-table__th, .notif__card .hot-table__td { border-color: var(--slateBorderMild); }
+/* The card draws the outline and clips while its height animates; the Table inside has none */
+.notif__card { box-sizing: border-box; border: 1px solid var(--slateBorderMild); border-radius: var(--radius8); overflow: hidden; transition: height 200ms ease; }
+.notif__card .hot-table-wrap { border: 0; border-radius: 0; }
+.notif__chevron { display: inline-flex; transition: transform 200ms ease; }
+.notif__chevron--open { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .notif__card, .notif__chevron { transition: none; } }
+/* Approach 1: "All channels" label row sticks under the heading bar while the section scrolls.
+   Negative top cancels .notif__body's top padding, so it sits flush with no gap. */
+.notif__allrow { position: sticky; top: calc(-1 * var(--spacing4)); z-index: 1; background: var(--slateSurfaceWhite); }
+/* Header-only Table: no card chrome, just a divider under it */
+.notif__allrow .hot-table-wrap { border-color: transparent; border-radius: 0; border-bottom-color: var(--slateBorderMild); background: transparent; }
+.notif__allrow .hot-table__th { background: transparent; border-bottom: 0; }
+.notif__muted { color: var(--slateTextSubtle); }
+/* Approach 1: the Events | Bell | Sound | Desktop label row (first body row) is shorter than an event row */
+.notif__summary-table .hot-table__row:first-child, .notif__summary-table .hot-table__row:first-child .hot-table__td { height: 40px; }
+/* Approach 1: no lines between notifications; only the line under the Events row stays */
+.notif__summary-table .hot-table__row:not(:first-child) .hot-table__td { border-bottom: 0; }
+/* Approach 1: the Events row is a label row, not a notification: no hover tint */
+.notif__summary-table .hot-table__row:first-child:is(:hover, [data-force-state='hover']) .hot-table__td { background: var(--slateSurfaceWhite); }
+/* Row hover (Approach 1 channel cards, Approach 2 tables): the grey band has 6px corners */
+.notif__summary-table .hot-table__row:hover .hot-table__td:first-child,
+.ef__table .hot-table__row:hover .hot-table__td:first-child { border-top-left-radius: var(--radius6); border-bottom-left-radius: var(--radius6); }
+.notif__summary-table .hot-table__row:hover .hot-table__td:last-child,
+.ef__table .hot-table__row:hover .hot-table__td:last-child { border-top-right-radius: var(--radius6); border-bottom-right-radius: var(--radius6); }
+
+/* Notification sound card (canvas Sound 2: one sound, or a switch for per-channel sounds) */
+.notif__sound { display: flex; flex-direction: column; border: 1px solid var(--slateBorderMild); border-radius: var(--radius8); background: var(--slateSurfaceWhite); overflow: hidden; }
+.notif__sound-row { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing4); min-height: 56px; padding: var(--spacing1) var(--spacing5); box-sizing: border-box; }
+.notif__sound > .notif__sound-row:first-child { border-bottom: 1px solid var(--slateBorderMild); }
+.notif__sound-row--switch { padding-block: var(--spacing2); }
+.notif__sound-text { display: flex; flex-direction: column; gap: var(--spacing05); }
+.notif__sound-title { color: var(--slateTextTitle); }
+.notif__sound-muted { color: var(--slateTextSubtle); }
+/* Per-channel list: its own bordered container inside the card, no header */
+.notif__sound-table { margin: 0 var(--spacing5) var(--spacing5); border: 1px solid var(--slateBorderMild); border-radius: var(--radius8); display: flex; flex-direction: column; gap: var(--spacing6); padding: var(--spacing4); }
+.notif__sound-channel { min-height: 0; padding: 0; }
+.notif__sound-name { display: inline-flex; align-items: center; gap: var(--spacing2); }
+/* Same width for every tone dropdown; name left, chevron right */
+.notif__tone-select .hot-btn { width: 140px; justify-content: space-between; }
+/* Tone list: play, name, tick; divider; No sound */
+.notif__tone-menu { width: 220px; max-height: 320px; overflow-y: auto; box-sizing: border-box; padding: var(--spacing1); border: 0.5px solid var(--slateBorderLight); border-radius: var(--radius8); background: var(--slateSurfaceWhite); box-shadow: 0 8px 8px var(--slateTextCaption); }
+.notif__tone-opt { display: flex; align-items: center; gap: 6px; padding: var(--spacing1) var(--spacing2); border-radius: var(--radius8); }
+.notif__tone-opt:hover, .notif__tone-opt--on { background: var(--slateSurfaceSubtle); }
+.notif__tone-play { display: inline-flex; color: var(--slateTextBody); }
+.notif__tone-play--on { color: var(--blueTextTitle); }
+.notif__tone-label { flex: 1; min-height: 28px; padding: 0; border: 0; background: none; text-align: left; color: var(--slateTextBody); cursor: pointer; }
+.notif__tone-label--none { padding-left: var(--spacing1); }
+.notif__tone-check { display: inline-flex; color: var(--blueTextTitle); }
+.notif__tone-divider { height: 1px; margin: var(--spacing1) var(--spacing2); background: var(--slateBorderMild); }

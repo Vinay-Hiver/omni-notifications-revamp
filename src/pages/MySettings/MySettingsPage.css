@@ -1,0 +1,13 @@
+/* My Settings. HOT tokens only. */
+.my-settings { display: flex; flex-direction: column; height: 100%; }
+.my-settings__main { position: relative; flex: 1; overflow-y: auto; padding: var(--spacing10) var(--spacing15); display: flex; flex-direction: column; gap: var(--spacing8); }
+.my-settings__title { margin: 0; color: var(--slateTextTitle); }
+.my-settings__subtle { margin: var(--spacing1) 0 0; color: var(--slateTextSubtle); }
+.my-settings__section { display: flex; flex-direction: column; gap: var(--spacing4); }
+.my-settings__footer { flex-shrink: 0; display: flex; justify-content: flex-end; padding: var(--spacing4) var(--spacing6); border-top: 1px solid var(--slateBorderLight); background: var(--slateSurfaceWhite); }
+
+/* Select field built from Button + Dropdown */
+.my-settings__select { display: inline-flex; }
+.my-settings__select > button { justify-content: space-between; min-width: 140px; }
+.my-settings__select--wide { width: 400px; max-width: 100%; }
+.my-settings__select--wide > button { width: 100%; }

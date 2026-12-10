@@ -1,0 +1,4 @@
+html, body, #root { height: 100%; margin: 0; }
+body { font-family: var(--fontFamily); background: var(--slateSurfaceWhite); color: var(--slateTextBody); }
+/* The page is laid out for desktop (50 + 240 + list + 320). Below 1024px wide it scrolls sideways instead of squeezing the list to nothing. */
+#root { min-width: 1024px; }

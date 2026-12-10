@@ -1,0 +1,193 @@
+// Notification settings: one page per approach (/approach-1, -2, -3), each with Option tabs top right.
+// Approach 1: one channel open at a time. Approach 2: event first (./EventFirst.tsx). Approach 3: not built yet.
+// Data: ./notificationsData.ts. Each event only has Bell / Sound / Desktop checkboxes; tones are their own section.
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { Tabs } from '../../components/Tabs'
+import { Table, type TableColumn } from '../../components/Table'
+import { Checkbox } from '../../components/Checkbox'
+import { Tooltip } from '../../components/Tooltip'
+import { Icon } from '../../icons'
+import { PageBar } from '../SharedInboxes/SharedInboxesPage'
+import {
+  DELIVERY_METHODS, NOTIFICATION_EVENTS,
+  getChannelEvents, getChannels,
+  type ChannelId, type Delivery, type DeliveryMethod, type EventId,
+} from './notificationsData'
+import { SectionTitle, Tones, initialTones } from './NotificationParts'
+import { EventTables, EventGroupCards } from './EventFirst'
+import './NotificationSettings.css'
+
+export type Approach = 1 | 2 | 3
+type Key = `${ChannelId}:${EventId}`
+type Settings = Record<Key, Delivery>
+
+/** Options per approach, shown in the switcher top right. Option 1 of approaches 2 and 3 is not built yet. */
+const OPTIONS: Record<Approach, { value: string; label: string; render: () => ReactNode }[]> = {
+  1: [
+    { value: '1', label: 'Option 1', render: () => <ChannelSummary /> },
+  ],
+  2: [
+    { value: '1', label: 'Option 1', render: () => <EventGroupCards /> },
+    { value: '2', label: 'Option 2', render: () => <EventTables /> },
+  ],
+  3: [{ value: '1', label: 'Option 1', render: () => <NotBuilt /> }],
+}
+
+const NotBuilt = () => <p className="text-body-md-regular my-settings__subtle">Not built yet.</p>
+
+const CHANNELS = getChannels()
+const ROWS = CHANNELS.flatMap((c) => getChannelEvents(c.id).map((ce) => ({ ...ce, key: `${c.id}:${ce.event}` as Key })))
+
+const initialSettings = (): Settings =>
+  Object.fromEntries(ROWS.map((r) => [r.key, { ...NOTIFICATION_EVENTS[r.event].defaults }])) as Settings
+
+/** One page per approach (/approach-1, -2, -3); its options switch from the tabs top right, in the heading bar. */
+export function NotificationSettings({ approach = 1 }: { approach?: Approach }) {
+  const options = OPTIONS[approach]
+  const [option, setOption] = useState(options[0].value)
+  const current = options.find((o) => o.value === option) ?? options[0]
+  return (
+    <div className="notif">
+      {/* Same heading bar and spacing as Admin Panel › Shared Inboxes */}
+      <PageBar
+        title="Notifications Settings"
+        // Switcher only when an approach has more than one option
+        action={options.length > 1 ? <Tabs tabs={options.map(({ value, label }) => ({ value, label }))} value={current.value} onChange={setOption} /> : undefined}
+      />
+      {/* key: each option starts from its own fresh state */}
+      <div className={`notif__body notif__body--a${approach}`} key={`${approach}-${current.value}`}>{current.render()}</div>
+    </div>
+  )
+}
+
+type Row = (typeof ROWS)[number]
+
+/* ---------- Approach 1 › Option 1: one channel open at a time ---------- */
+
+/** Only one channel opens at a time (Email to start) and only the open one shows checkboxes. */
+/** The "Events | Bell | Sound | Desktop" label row at the top of an open card, drawn as the Table's first row. */
+type LabelRow = { kind: 'labels'; key: string }
+type SummaryRow = Row | LabelRow
+const isLabelRow = (r: SummaryRow): r is LabelRow => 'kind' in r
+
+function ChannelSummary() {
+  const [settings, setSettings] = useState<Settings>(initialSettings)
+  const [tones, setTones] = useState(initialTones)
+  const [open, setOpen] = useState<ChannelId | null>('email')
+  // Channels set to "No sound": their Sound checkboxes are disabled
+  const [silent, setSilent] = useState<ChannelId[]>([])
+
+  const flip = (key: Key, method: DeliveryMethod, on: boolean) =>
+    setSettings((s) => ({ ...s, [key]: { ...s[key], [method]: on } }))
+
+  return (
+    <>
+      <section className="notif__section">
+        <SectionTitle title="Notifications" text="Open a channel to choose Bell, Sound and Desktop for each notification." />
+        <div className="notif__cards">
+          {CHANNELS.map((c) => {
+            const rows = ROWS.filter((r) => r.channel === c.id)
+            const name = c.label.replace(/^For | Inbox$/g, '')
+            const isOpen = open === c.id
+            const toggle = () => setOpen(isOpen ? null : c.id)
+            const tableRows: SummaryRow[] = [{ kind: 'labels', key: `${c.id}:labels` }, ...rows]
+            const columns: TableColumn<SummaryRow>[] = [
+              {
+                key: 'label',
+                header: (
+                  <button type="button" className="notif__expand" aria-expanded={isOpen} onClick={toggle}>
+                    <span className={isOpen ? 'notif__chevron notif__chevron--open' : 'notif__chevron'}><Icon name="chevronright" size={16} /></span>
+                    <span className="text-body-md-medium">{name}</span>
+                  </button>
+                ),
+                render: (r) => isLabelRow(r) ? <span className="notif__event text-body-sm-medium notif__muted">Events</span> : (
+                  <span className="notif__event">
+                    {r.label}
+                    {r.info && (
+                      // portal: the card clips its content (overflow hidden for the open/close animation)
+                      <Tooltip portal content={NOTIFICATION_EVENTS[r.event].description}>
+                        <span className="notif__info"><Icon name="info" size={14} /></span>
+                      </Tooltip>
+                    )}
+                  </span>
+                ),
+              },
+              ...DELIVERY_METHODS.map((m) => ({
+                key: m.id,
+                width: 96,
+                header: null,
+                // Column names sit in the Events row; the rest are checkboxes
+                render: (r: SummaryRow) => isLabelRow(r) ? <span className="notif__col-head">{m.label}</span> : (
+                  <span className="notif__cell">
+                    <Checkbox aria-label={`${m.label}: ${r.label}`} checked={settings[r.key][m.id]} disabled={m.id === 'sound' && silent.includes(c.id)} onChange={(e) => flip(r.key, m.id, e.target.checked)} />
+                  </span>
+                ),
+              })),
+            ]
+            return (
+              <SmoothCard
+                key={c.id}
+                open={isOpen}
+                onHeaderClick={toggle}
+                render={(showRows) => (
+                  <div className="notif__summary-table">
+                    <Table aria-label={`${name} notifications`} columns={columns} rows={showRows ? tableRows : []} getRowId={(r) => r.key} />
+                  </div>
+                )}
+              />
+            )
+          })}
+        </div>
+      </section>
+
+      <Tones tones={tones} onChange={(id, t) => setTones((s) => ({ ...s, [id]: t }))} onSilentChange={setSilent} />
+    </>
+  )
+}
+
+/**
+ * A channel card whose height slides open and shut.
+ * Opening: rows render at once and the height grows to fit them.
+ * Closing: the height shrinks to the header first, then the rows are removed.
+ */
+function SmoothCard({ open, onHeaderClick, render }: { open: boolean; onHeaderClick: () => void; render: (showRows: boolean) => ReactNode }) {
+  const inner = useRef<HTMLDivElement>(null)
+  const [showRows, setShowRows] = useState(open)
+  const [measured, setMeasured] = useState<number>()
+  const [closingTo, setClosingTo] = useState<number | null>(null)
+
+  // Card height follows its content: measured now, and again whenever the content resizes (row heights, fonts, wrapping)
+  useLayoutEffect(() => {
+    const el = inner.current
+    if (!el) return
+    setMeasured(el.offsetHeight)
+    const ro = new ResizeObserver(() => setMeasured(el.offsetHeight))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [showRows])
+
+  useEffect(() => {
+    if (open) { setClosingTo(null); setShowRows(true); return }
+    if (!showRows) return
+    const head = inner.current?.querySelector('thead') as HTMLElement | null
+    setClosingTo(head?.offsetHeight ?? 0)
+    const t = setTimeout(() => { setShowRows(false); setClosingTo(null) }, 220)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open])
+
+  const target = closingTo ?? measured
+  return (
+    <div
+      className={showRows ? 'notif__card' : 'notif__card notif__closed'}
+      style={{ height: target == null ? undefined : target + 2 /* card's 1px top + bottom border */ }}
+      onClick={(e) => {
+        // The whole header row opens/closes the card; checkboxes and the chevron button keep their own action
+        const t = e.target as HTMLElement
+        if (t.closest('thead') && !t.closest('input, label, button')) onHeaderClick()
+      }}
+    >
+      <div ref={inner}>{render(showRows)}</div>
+    </div>
+  )
+}

@@ -1,0 +1,58 @@
+/* Approach 2: event first. HOT tokens only. */
+/* More air between groups than between a title and its content */
+.ef__section { gap: var(--spacing6); }
+.ef__name { display: inline-flex; align-items: center; gap: var(--spacing1); white-space: normal; }
+.ef__title { color: var(--slateTextTitle); }
+.ef__desc { color: var(--slateTextSubtle); }
+
+/* Option 1: one table per group; the group name is the header's first cell */
+.ef__col { display: block; width: 100%; text-align: center; font: var(--text-body-sm-medium); color: var(--slateTextSubtle); }
+.ef__cell { display: flex; justify-content: center; width: 100%; }
+.ef__table .hot-table__th, .ef__table .hot-table__td { border-color: var(--slateBorderMild); }
+/* One-line rows: 52px */
+.ef__table .hot-table__td { height: 52px; }
+/* Bell / Sound / Desktop (the last three columns): no side padding, the 70px is all column */
+.ef__table .hot-table__th:nth-last-child(-n+3), .ef__table .hot-table__td:nth-last-child(-n+3) { padding-left: 0; padding-right: 0; }
+
+/* Option 2: 800px wide; name over its channels; an edit icon opens the channel menu */
+/* Overrides Approach 2's width for this option (sections and Tones) */
+.notif__body:has(.ef__section--narrow) { --notif-max-width: 800px; }
+.ef__stack { display: flex; flex-direction: column; gap: var(--spacing05); padding: var(--spacing3) 0; white-space: normal; }
+.ef__chanline { display: inline-flex; align-items: center; gap: var(--spacing1); }
+/* Edit icon after the channel list: hidden until the row is hovered, focused, or its menu is open */
+/* The 28px icon button hangs 4px over the 20px text line, so the line stays text-height */
+.ef__edit { display: inline-flex; margin: calc(-1 * var(--spacing1)) 0; opacity: 0; transition: opacity 120ms ease; }
+.hot-table__row:hover .ef__edit, .ef__edit:focus-within, .ef__edit--open { opacity: 1; }
+.ef__table .hot-table__td:has(.ef__edit) { overflow: visible; }
+
+/* Channel dropdown on each event */
+.ef__col--start { text-align: left; }
+.ef__channels > button { min-width: 136px; }
+/* The table ends overflowing text with "…"; a dropdown should never be cut */
+.ef__table .hot-table__td:has(.ef__channels) { text-overflow: clip; overflow: visible; }
+
+/* Option 1: no table container and no row lines; one divider above each group separates the sections */
+.ef__table .hot-table-wrap { border: 0; border-radius: 0; background: transparent; }
+.ef__table .hot-table__th, .ef__table .hot-table__td { border-bottom: 0; background: transparent; }
+/* Divider above each group, then 16px down to the 48px group-name cell (16px above the divider comes from the section gap) */
+.ef__group-table .hot-table-wrap { border-top: 1px solid var(--slateBorderMild); padding-top: var(--spacing4); }
+/* No gap between the "All notifications" row and the first group (cancels the section's 16px gap) */
+.notif__allrow + .ef__group-table { margin-top: calc(-1 * var(--spacing4)); }
+/* First group (Conversations), right under the "All notifications" row: no 16px under its divider */
+.notif__allrow + .ef__group-table .hot-table-wrap { padding-top: 0; }
+/* First column (names and group titles): 12px from the left edge instead of the table's 20px */
+.ef__table .hot-table__th:first-child, .ef__table .hot-table__td:first-child { padding-left: var(--spacing3); }
+/* Option 1: dropdowns sit against the right edge of the Channels column, next to the checkboxes */
+.ef__table .hot-table__td:has(.ef__channels) { text-align: right; }
+.ef__table .ef__channels { display: inline-flex; justify-content: flex-end; }
+/* No right padding: the dropdown's right edge is the column edge; the Bell checkbox's centring gives the gap */
+.ef__table .hot-table__td:has(.ef__channels) { padding-right: 0; }
+
+/* Divider under the "All channels" row of the channel Dropdown */
+.ef__chan-menu--all .hot-dropdown__list > li:first-child { padding-bottom: var(--spacing1); margin-bottom: var(--spacing1); border-bottom: 1px solid var(--slateBorderMild); }
+
+/* Option 2: a card per group. HOT Table keeps its own border, radius and grey header; only sizes are tuned */
+.ef__groupcards { gap: var(--spacing4); }
+.ef__card-table .hot-table__td { height: auto; }
+.ef__card-table .hot-table__th:nth-last-child(-n+3), .ef__card-table .hot-table__td:nth-last-child(-n+3) { padding-left: 0; padding-right: 0; }
+.ef__card-table .hot-table__td:has(.ef__edit) { overflow: visible; }
