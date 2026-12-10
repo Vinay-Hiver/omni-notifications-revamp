@@ -39,15 +39,13 @@
 .notif__allrow .hot-table__th { background: transparent; border-bottom: 0; }
 .notif__muted { color: var(--slateTextSubtle); }
 /* Approach 1: the Events | Bell | Sound | Desktop label row (first body row) is shorter than an event row */
-.notif__summary-table .hot-table__row:first-child, .notif__summary-table .hot-table__row:first-child .hot-table__td { height: 40px; }
+.notif__summary-table .hot-table__row:first-child, .notif__summary-table .hot-table__row:first-child .hot-table__td { height: 44px; }
 /* Approach 1: no lines between notifications; only the line under the Events row stays */
 .notif__summary-table .hot-table__row:not(:first-child) .hot-table__td { border-bottom: 0; }
 /* Approach 1: the Events row is a label row, not a notification: no hover tint */
 .notif__summary-table .hot-table__row:first-child:is(:hover, [data-force-state='hover']) .hot-table__td { background: var(--slateSurfaceWhite); }
-/* Row hover (Approach 1 channel cards, Approach 2 tables): the grey band has 6px corners */
-.notif__summary-table .hot-table__row:hover .hot-table__td:first-child,
+/* Row hover (Approach 2 tables): the grey band has 6px corners */
 .ef__table .hot-table__row:hover .hot-table__td:first-child { border-top-left-radius: var(--radius6); border-bottom-left-radius: var(--radius6); }
-.notif__summary-table .hot-table__row:hover .hot-table__td:last-child,
 .ef__table .hot-table__row:hover .hot-table__td:last-child { border-top-right-radius: var(--radius6); border-bottom-right-radius: var(--radius6); }
 
 /* Notification sound card (canvas Sound 2: one sound, or a switch for per-channel sounds) */
@@ -74,3 +72,16 @@
 .notif__tone-label--none { padding-left: var(--spacing1); }
 .notif__tone-check { display: inline-flex; color: var(--blueTextTitle); }
 .notif__tone-divider { height: 1px; margin: var(--spacing1) var(--spacing2); background: var(--slateBorderMild); }
+
+/* Approach 1 card header: [icon] [name] ... {X} enabled [chevron]. The whole bar is one button. */
+.notif__summary-table thead { display: none; }
+.notif__card-head { display: flex; align-items: center; gap: var(--spacing2); width: 100%; min-height: 48px; padding: var(--spacing2) var(--spacing5); box-sizing: border-box; border: 0; border-bottom: 1px solid transparent; background: var(--slateSurfaceSubtle); font: inherit; color: var(--slateTextTitle); text-align: left; cursor: pointer; transition: background-color 120ms ease; }
+.notif__card-head:hover { background: var(--slateSurfaceSubtle100Hover); }
+.notif__card-head:focus-visible { outline: 2px solid var(--blueBorderDefault); outline-offset: -2px; }
+.notif__card:not(.notif__closed) .notif__card-head { border-bottom-color: var(--slateBorderMild); }
+.notif__card-name { flex: 1; min-width: 0; }
+.notif__card-head .notif__chevron { color: var(--slateIconsSubtle); }
+/* Approach 1: the line under the Events row starts where the event text starts, not at the card edge */
+.notif__summary-table .hot-table__row:first-child .hot-table__td { position: relative; border-bottom-color: transparent; }
+.notif__summary-table .hot-table__row:first-child .hot-table__td::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--slateBorderMild); }
+.notif__summary-table .hot-table__row:first-child .hot-table__td:first-child::after { left: calc(var(--spacing5) + var(--spacing6)); }

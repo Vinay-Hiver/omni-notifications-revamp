@@ -90,16 +90,12 @@ function ChannelSummary() {
             const name = c.label.replace(/^For | Inbox$/g, '')
             const isOpen = open === c.id
             const toggle = () => setOpen(isOpen ? null : c.id)
+            const enabled = rows.filter((r) => Object.values(settings[r.key]).some(Boolean)).length
             const tableRows: SummaryRow[] = [{ kind: 'labels', key: `${c.id}:labels` }, ...rows]
             const columns: TableColumn<SummaryRow>[] = [
               {
                 key: 'label',
-                header: (
-                  <button type="button" className="notif__expand" aria-expanded={isOpen} onClick={toggle}>
-                    <span className={isOpen ? 'notif__chevron notif__chevron--open' : 'notif__chevron'}><Icon name="chevronright" size={16} /></span>
-                    <span className="text-body-md-medium">{name}</span>
-                  </button>
-                ),
+                header: null,
                 render: (r) => isLabelRow(r) ? <span className="notif__event text-body-sm-medium notif__muted">Events</span> : (
                   <span className="notif__event">
                     {r.label}
@@ -128,7 +124,14 @@ function ChannelSummary() {
               <SmoothCard
                 key={c.id}
                 open={isOpen}
-                onHeaderClick={toggle}
+                header={
+                  <button type="button" className="notif__card-head" aria-expanded={isOpen} onClick={toggle}>
+                    <Icon name={c.icon} size={16} />
+                    <span className="text-body-md-medium notif__card-name">{name}</span>
+                    <span className="text-body-sm-regular notif__muted">{enabled ? `${enabled} enabled` : 'Off'}</span>
+                    <span className={isOpen ? 'notif__chevron notif__chevron--open' : 'notif__chevron'}><Icon name="chevronright" size={16} /></span>
+                  </button>
+                }
                 render={(showRows) => (
                   <div className="notif__summary-table">
                     <Table aria-label={`${name} notifications`} columns={columns} rows={showRows ? tableRows : []} getRowId={(r) => r.key} />
@@ -150,7 +153,7 @@ function ChannelSummary() {
  * Opening: rows render at once and the height grows to fit them.
  * Closing: the height shrinks to the header first, then the rows are removed.
  */
-function SmoothCard({ open, onHeaderClick, render }: { open: boolean; onHeaderClick: () => void; render: (showRows: boolean) => ReactNode }) {
+function SmoothCard({ open, header, render }: { open: boolean; header: ReactNode; render: (showRows: boolean) => ReactNode }) {
   const inner = useRef<HTMLDivElement>(null)
   const [showRows, setShowRows] = useState(open)
   const [measured, setMeasured] = useState<number>()
@@ -169,7 +172,7 @@ function SmoothCard({ open, onHeaderClick, render }: { open: boolean; onHeaderCl
   useEffect(() => {
     if (open) { setClosingTo(null); setShowRows(true); return }
     if (!showRows) return
-    const head = inner.current?.querySelector('thead') as HTMLElement | null
+    const head = inner.current?.querySelector('.notif__card-head') as HTMLElement | null
     setClosingTo(head?.offsetHeight ?? 0)
     const t = setTimeout(() => { setShowRows(false); setClosingTo(null) }, 220)
     return () => clearTimeout(t)
@@ -181,13 +184,8 @@ function SmoothCard({ open, onHeaderClick, render }: { open: boolean; onHeaderCl
     <div
       className={showRows ? 'notif__card' : 'notif__card notif__closed'}
       style={{ height: target == null ? undefined : target + 2 /* card's 1px top + bottom border */ }}
-      onClick={(e) => {
-        // The whole header row opens/closes the card; checkboxes and the chevron button keep their own action
-        const t = e.target as HTMLElement
-        if (t.closest('thead') && !t.closest('input, label, button')) onHeaderClick()
-      }}
     >
-      <div ref={inner}>{render(showRows)}</div>
+      <div ref={inner}>{header}{render(showRows)}</div>
     </div>
   )
 }

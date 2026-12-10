@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'react'
 import { Button } from '../../components/Button'
 import { Popover } from '../../components/Popover'
 import { Switch } from '../../components/Switch'
-import { Tag } from '../../components/Tag'
 import { Icon } from '../../icons'
 import { TONES, getChannels, type ChannelId, type ToneId } from './notificationsData'
 import { playTone } from './playTone'
@@ -85,11 +84,10 @@ export function Tones({ tones, onChange, onSilentChange }: {
   const [silent, setSilent] = useState<Partial<Record<ChannelId, boolean>>>({})
   const channelValue = (id: ChannelId): ToneValue => (silent[id] ? 'none' : tones[id])
 
-  // The sound most channels use; channels on another sound get a "Different" tag
+  // The sound most channels use; it becomes the single sound when per-channel is turned off
   const counts = new Map<ToneValue, number>()
   CHANNELS.forEach((c) => counts.set(channelValue(c.id), (counts.get(channelValue(c.id)) ?? 0) + 1))
   const main = [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0]
-  const mixed = counts.size > 1
 
   const silentIds = CHANNELS.filter((c) => (perChannel ? channelValue(c.id) : single) === 'none').map((c) => c.id)
   const silentKey = silentIds.join(',')
@@ -124,7 +122,6 @@ export function Tones({ tones, onChange, onSilentChange }: {
               <div key={c.id} className="notif__sound-row notif__sound-channel" role="row">
                 <span className="notif__sound-name" role="cell">
                   <span className="text-body-md-regular notif__sound-title">{channelName(c)}</span>
-                  {mixed && channelValue(c.id) !== main && <Tag color="lightBlue">Different</Tag>}
                 </span>
                 <span role="cell"><ToneSelect label={`Sound for ${channelName(c)}`} value={channelValue(c.id)} onChange={(v) => setChannel(c.id, v)} /></span>
               </div>
