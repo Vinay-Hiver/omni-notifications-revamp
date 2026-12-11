@@ -10,7 +10,7 @@ import { Popover } from '../../components/Popover'
 import { Dropdown } from '../../components/Dropdown'
 import { Tooltip } from '../../components/Tooltip'
 import { CHANNEL_EVENTS, DELIVERY_METHODS, NOTIFICATION_EVENTS, getChannel, getChannelsForEvent, type ChannelId, type Delivery, type DeliveryMethod, type EventId } from './notificationsData'
-import { SectionTitle, Tones, initialTones } from './NotificationParts'
+import { SectionTitle } from './NotificationParts'
 import './EventFirst.css'
 
 const GROUPS: { id: string; title: string; events: EventId[] }[] = [
@@ -40,21 +40,9 @@ function useEventSettings() {
 
 const channelName = (id: ChannelId) => (getChannel(id)?.label ?? id).replace(/^For | Inbox$/g, '')
 
-// Label rules from omni-notifications 02.html (channelLabel):
-// - nothing picked: "Notifications off"
-// - every channel picked, and the notification exists on every channel: "All channels"
-// - otherwise spell the picked channels out in a fixed order: "Chat, Slack, SMS and WhatsApp"
-//   (a notification limited to some channels always names them, even when all of them are picked)
+// Both event-first approaches word the picked channels with exceptionLabel (below)
 const ALL = '__all'
 const LABEL_ORDER: ChannelId[] = ['email', 'chat', 'slack', 'sms', 'voice', 'whatsapp']
-function channelLabel(available: ChannelId[], picked: ChannelId[]) {
-  if (picked.length === 0) return 'Notifications off'
-  const unrestricted = LABEL_ORDER.every((c) => available.includes(c))
-  if (unrestricted && picked.length === available.length) return 'All channels'
-  const names = LABEL_ORDER.filter((c) => picked.includes(c)).map(channelName)
-  return names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
-}
-
 /** Channel dropdown: a button naming the picked channels, opening a checkbox Dropdown (All channels, then each channel that has this event). */
 function ChannelSelect({ event, value, onChange, buttonLabel, variant = 'secondary', editIcon = false, anchorRef }: {
   event: EventId; value: ChannelId[]; onChange: (v: ChannelId[]) => void
@@ -69,7 +57,7 @@ function ChannelSelect({ event, value, onChange, buttonLabel, variant = 'seconda
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLSpanElement>(null)
   const available = getChannelsForEvent(event)
-  const label = buttonLabel ?? channelLabel(available, value)
+  const label = buttonLabel ?? exceptionLabel(available, value)
   const allOn = value.length === available.length
   const ordered = LABEL_ORDER.filter((c) => available.includes(c))
   return (
@@ -105,12 +93,12 @@ function ChannelSelect({ event, value, onChange, buttonLabel, variant = 'seconda
 }
 
 /** Name only; notifications flagged with info in the data (PM tool task activity) explain themselves in a tooltip. */
-function EventName({ id, regular = false }: { id: EventId; regular?: boolean }) {
+function EventName({ id, regular = false, when = false }: { id: EventId; regular?: boolean; when?: boolean }) {
   const e = NOTIFICATION_EVENTS[id]
   const info = CHANNEL_EVENTS.some((ce) => ce.event === id && ce.info)
   return (
     <span className="ef__name">
-      <span className={`${regular ? 'text-body-md-regular' : 'text-body-md-medium'} ef__title`}>{e.name}</span>
+      <span className={`${regular ? 'text-body-md-regular' : 'text-body-md-medium'} ef__title`}>{when ? e.when : e.name}</span>
       {info && (
         <Tooltip portal content={e.description}>
           <span className="notif__info"><Icon name="info" size={14} /></span>
@@ -120,63 +108,59 @@ function EventName({ id, regular = false }: { id: EventId; regular?: boolean }) 
   )
 }
 
-function TonesSection({ onSilentChange }: { onSilentChange: (silent: ChannelId[]) => void }) {
-  const [tones, setTones] = useState(initialTones)
-  return <Tones tones={tones} onChange={(id, t) => setTones((s) => ({ ...s, [id]: t }))} onSilentChange={onSilentChange} />
-}
+/** From Notification settings: methods switched off (their column greys out, ticks kept) and channels set to No sound. */
+export type DeliveryLock = { off: Partial<Record<DeliveryMethod, boolean>>; silent: ChannelId[] }
 
 /* ---------- Option 1: grouped tables ---------- */
 
-export function EventTables() {
+export function EventTables({ off, silent }: DeliveryLock) {
   const { settings, set, channels, setEventChannels } = useEventSettings()
   // Sound checkbox is off-limits when every channel of the event plays no sound
-  const [silent, setSilent] = useState<ChannelId[]>([])
   return (
     <>
       <section className="notif__section ef__section">
-        <SectionTitle title="Notifications" text={INTRO} />
+        <SectionTitle title="Notification types" text={INTRO} />
         {/* One sticky label row for every group (same column widths, so the labels sit over the checkboxes) */}
         <div className="notif__allrow ef__table">
           <Table
-            aria-label="All notifications"
+            aria-label="Notify me when"
             rows={[] as { id: EventId }[]}
             columns={[
-              { key: 'name', header: <span className="text-body-sm-medium ef__desc">All notifications</span> },
-              { key: 'channels', width: 360, header: null },
-              ...DELIVERY_METHODS.map((m) => ({ key: m.id, width: 70, header: <span className="ef__col">{m.label}</span> })),
+              { key: 'name', header: <span className="text-body-sm-medium ef__desc">Notify me when</span> },
+              { key: 'channels', width: 300, header: null },
+              ...DELIVERY_METHODS.map((m) => ({ key: m.id, width: 70, header: <span className={off[m.id] ? 'ef__col ef__col--off' : 'ef__col'} title={off[m.id] ? `${m.label} notifications are off` : undefined}>{m.label}</span> })),
             ]}
           />
         </div>
         {GROUPS.map((g) => {
           const columns: TableColumn<{ id: EventId }>[] = [
-            { key: 'name', header: <span className="text-body-md-medium ef__title">{g.title}</span>, render: (r) => <EventName id={r.id} regular /> },
+            { key: 'name', header: <span className="text-body-md-medium ef__title">{g.title}</span>, render: (r) => <EventName id={r.id} regular when /> },
             {
               key: 'channels',
-              // Wide enough for a spelled-out label like "Chat, Slack, SMS, Voice and WhatsApp"
-              width: 360,
+              // Fits the longest label, "Email, Slack, Voice and WhatsApp" (~228px text + button chrome + 20px right padding)
+              width: 300,
               header: null,
               render: (r) => <ChannelSelect event={r.id} value={channels[r.id]} onChange={(v) => setEventChannels(r.id, v)} />,
             },
             ...DELIVERY_METHODS.map((m) => ({
               key: m.id,
               width: 70,
-              // Column names sit in the "All notifications" row at the top
+              // Column names sit in the "Notify me when" row at the top
               header: null,
               render: (r: { id: EventId }) => (
                 <span className="ef__cell">
-                  <Checkbox aria-label={`${m.label}: ${NOTIFICATION_EVENTS[r.id].name}`} checked={settings[r.id][m.id]} disabled={channels[r.id].length === 0 || (m.id === 'sound' && channels[r.id].every((c) => silent.includes(c)))} onChange={(e) => set(r.id, m.id, e.target.checked)} />
+                  <Checkbox aria-label={`${m.label}: ${NOTIFICATION_EVENTS[r.id].when}`} checked={settings[r.id][m.id]} disabled={!!off[m.id] || channels[r.id].length === 0 || (m.id === 'sound' && channels[r.id].every((c) => silent.includes(c)))} onChange={(e) => set(r.id, m.id, e.target.checked)} />
                 </span>
               ),
             })),
           ]
           return (
             <div key={g.id} className="ef__table ef__group-table">
-              <Table aria-label={g.title} columns={columns} rows={g.events.map((id) => ({ id }))} getRowId={(r) => r.id} />
+              <Table key={`${!!off.sound}-${!!off.desktop}-${silent.join()}`} aria-label={g.title} columns={columns} rows={g.events.map((id) => ({ id }))} getRowId={(r) => r.id} />
             </div>
           )
         })}
       </section>
-      <TonesSection onSilentChange={setSilent} />
     </>
   )
 }
@@ -185,7 +169,7 @@ export function EventTables() {
 
 // Channel subtext, no "Channels:" label; the value says the scope ("name the exception"):
 // none on → "Notifications off"; one on, or a one-channel notification → "Only Email";
-// every channel it has → "All channels"; all but one → "All except WhatsApp"; otherwise → "Chat and Slack"
+// every channel it has → "All channels"; all but one → "All channels except WhatsApp"; otherwise → "Chat and Slack"
 function exceptionLabel(available: ChannelId[], picked: ChannelId[]) {
   const names = (ids: ChannelId[]) => {
     const n = LABEL_ORDER.filter((c) => ids.includes(c)).map(channelName)
@@ -195,7 +179,7 @@ function exceptionLabel(available: ChannelId[], picked: ChannelId[]) {
   if (picked.length === 0) return 'Notifications off'
   if (available.length === 1 || picked.length === 1) return `Only ${names(picked)}`
   if (missing.length === 0) return 'All channels'
-  if (missing.length === 1) return `All except ${channelName(missing[0])}`
+  if (missing.length === 1) return `All channels except ${channelName(missing[0])}`
   return names(picked)
 }
 
@@ -222,14 +206,13 @@ function ChannelLine({ id, value, delivery, onChange }: { id: EventId; value: Ch
 
 // Each group is its own HOT Table, kept with its card chrome: grey header with the group name and In-app / Sound / Desktop,
 // faint lines between rows. Group names use body/md/medium, notification names body/md/regular.
-export function EventGroupCards() {
+export function EventGroupCards({ off, silent }: DeliveryLock) {
   const { settings, set, channels, setEventChannels } = useEventSettings()
   // Sound checkbox is off-limits when every channel of the event plays no sound
-  const [silent, setSilent] = useState<ChannelId[]>([])
   return (
     <>
       <section className="notif__section ef__section ef__section--narrow ef__groupcards">
-        <SectionTitle title="Notifications" text={INTRO} />
+        <SectionTitle title="Notification types" text={INTRO} />
         {GROUPS.map((g) => {
           const columns: TableColumn<{ id: EventId }>[] = [
             {
@@ -245,22 +228,21 @@ export function EventGroupCards() {
             ...DELIVERY_METHODS.map((m) => ({
               key: m.id,
               width: 80,
-              header: <span className="ef__col">{m.label}</span>,
+              header: <span className={off[m.id] ? 'ef__col ef__col--off' : 'ef__col'} title={off[m.id] ? `${m.label} notifications are off` : undefined}>{m.label}</span>,
               render: (r: { id: EventId }) => (
                 <span className="ef__cell">
-                  <Checkbox aria-label={`${m.label}: ${NOTIFICATION_EVENTS[r.id].name}`} checked={settings[r.id][m.id]} disabled={channels[r.id].length === 0 || (m.id === 'sound' && channels[r.id].every((c) => silent.includes(c)))} onChange={(e) => set(r.id, m.id, e.target.checked)} />
+                  <Checkbox aria-label={`${m.label}: ${NOTIFICATION_EVENTS[r.id].when}`} checked={settings[r.id][m.id]} disabled={!!off[m.id] || channels[r.id].length === 0 || (m.id === 'sound' && channels[r.id].every((c) => silent.includes(c)))} onChange={(e) => set(r.id, m.id, e.target.checked)} />
                 </span>
               ),
             })),
           ]
           return (
             <div key={g.id} className="ef__card-table">
-              <Table aria-label={g.title} columns={columns} rows={g.events.map((id) => ({ id }))} getRowId={(r) => r.id} />
+              <Table key={`${!!off.sound}-${!!off.desktop}-${silent.join()}`} aria-label={g.title} columns={columns} rows={g.events.map((id) => ({ id }))} getRowId={(r) => r.id} />
             </div>
           )
         })}
       </section>
-      <TonesSection onSilentChange={setSilent} />
     </>
   )
 }

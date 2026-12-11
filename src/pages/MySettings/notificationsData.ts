@@ -72,6 +72,8 @@ export interface NotificationEvent {
   id: EventId;
   /** Unified name (PRD), used by the event-first versions. */
   name: string;
+  /** Finishes "Notify me when …" (Event first - B). */
+  when: string;
   category: EventCategory;
   description: string;
   /** Starting In-app/Sound/Desktop on every channel. */
@@ -83,6 +85,8 @@ export interface ChannelEvent {
   event: EventId;
   /** Wording shown on that channel (without the trailing colon). */
   label: string;
+  /** Finishes "Notify me when …" (Channel first). */
+  when: string;
   order: number;
   /** Shows an info icon next to the label. Tooltip text still to be written. */
   info?: string | true;
@@ -101,6 +105,7 @@ export const NOTIFICATION_EVENTS: Record<EventId, NotificationEvent> = {
   'new-conversation': {
     id: 'new-conversation',
     name: 'New conversation received',
+    when: 'A new conversation is received',
     category: 'inbound',
     description: 'A new conversation arrives in the inbox.',
     defaults: { bell: true, sound: false, desktop: false },
@@ -108,6 +113,7 @@ export const NOTIFICATION_EVENTS: Record<EventId, NotificationEvent> = {
   'assigned-to-me': {
     id: 'assigned-to-me',
     name: 'Assigned to me',
+    when: 'A conversation is assigned to me',
     category: 'assignment',
     description: 'A conversation is assigned to the current user.',
     defaults: { bell: true, sound: true, desktop: false },
@@ -115,6 +121,7 @@ export const NOTIFICATION_EVENTS: Record<EventId, NotificationEvent> = {
   'new-message-in-assigned': {
     id: 'new-message-in-assigned',
     name: 'New message in a conversation assigned to me',
+    when: 'A new message arrives in a conversation already assigned to me',
     category: 'assignment',
     description: 'The customer replies in a conversation already assigned to the current user.',
     defaults: { bell: true, sound: true, desktop: false },
@@ -122,6 +129,7 @@ export const NOTIFICATION_EVENTS: Record<EventId, NotificationEvent> = {
   'note-mention': {
     id: 'note-mention',
     name: 'Notes mentioning me',
+    when: 'Someone mentions me in a note',
     category: 'collaboration',
     description: 'A teammate @mentions the current user in a note.',
     defaults: { bell: true, sound: false, desktop: false },
@@ -129,6 +137,7 @@ export const NOTIFICATION_EVENTS: Record<EventId, NotificationEvent> = {
   'sla-breach': {
     id: 'sla-breach',
     name: 'SLA breaches',
+    when: 'An SLA is breached',
     category: 'sla',
     description: 'A conversation breaches an SLA policy.',
     defaults: { bell: true, sound: false, desktop: false },
@@ -136,6 +145,7 @@ export const NOTIFICATION_EVENTS: Record<EventId, NotificationEvent> = {
   'pm-task-activity': {
     id: 'pm-task-activity',
     name: 'PM tool task activity',
+    when: 'There is activity on a linked PM tool task',
     category: 'integration',
     description: 'Activity on a linked project-management tool task.',
     defaults: { bell: true, sound: false, desktop: false },
@@ -144,39 +154,39 @@ export const NOTIFICATION_EVENTS: Record<EventId, NotificationEvent> = {
 
 export const CHANNEL_EVENTS: ChannelEvent[] = [
   // Email
-  { channel: 'email', event: 'new-conversation', label: 'New conversation received', order: 1 },
-  { channel: 'email', event: 'assigned-to-me',   label: 'Email assigned to me',      order: 2 },
-  { channel: 'email', event: 'note-mention',     label: 'Notes mentioning me',       order: 3 },
-  { channel: 'email', event: 'sla-breach',       label: 'SLA Breaches',              order: 4 },
-  { channel: 'email', event: 'pm-task-activity', label: 'PM tool task activity',     order: 5, info: true },
+  { channel: 'email', event: 'new-conversation', label: 'New conversation received', when: 'A new conversation is received', order: 1 },
+  { channel: 'email', event: 'assigned-to-me',   label: 'Email assigned to me', when: 'An email is assigned to me',      order: 2 },
+  { channel: 'email', event: 'note-mention',     label: 'Notes mentioning me', when: 'Someone mentions me in a note',       order: 3 },
+  { channel: 'email', event: 'sla-breach',       label: 'SLA Breaches', when: 'An SLA is breached',              order: 4 },
+  { channel: 'email', event: 'pm-task-activity', label: 'PM tool task activity', when: 'There is activity on a linked PM tool task',     order: 5, info: true },
 
   // Chat
-  { channel: 'chat', event: 'new-conversation',        label: 'New chat received',                     order: 1 },
-  { channel: 'chat', event: 'assigned-to-me',          label: 'Chat assigned to me',                   order: 2 },
-  { channel: 'chat', event: 'new-message-in-assigned', label: 'New message in a chat already assigned to me', order: 3 },
-  { channel: 'chat', event: 'sla-breach',              label: 'SLA Breaches',                          order: 4 },
+  { channel: 'chat', event: 'new-conversation',        label: 'New chat received', when: 'A new chat is received',                     order: 1 },
+  { channel: 'chat', event: 'assigned-to-me',          label: 'Chat assigned to me', when: 'A chat is assigned to me',                   order: 2 },
+  { channel: 'chat', event: 'new-message-in-assigned', label: 'New message in a chat already assigned to me', when: 'A new message arrives in a chat assigned to me', order: 3 },
+  { channel: 'chat', event: 'sla-breach',              label: 'SLA Breaches', when: 'An SLA is breached',                          order: 4 },
 
   // Slack
-  { channel: 'slack', event: 'new-conversation',        label: 'New conversation created',                             order: 1 },
-  { channel: 'slack', event: 'assigned-to-me',          label: 'Conversation assigned to me',                          order: 2 },
-  { channel: 'slack', event: 'new-message-in-assigned', label: 'New message in a conversation already assigned to me', order: 3 },
-  { channel: 'slack', event: 'sla-breach',              label: 'SLA breach',                                           order: 4 },
+  { channel: 'slack', event: 'new-conversation',        label: 'New conversation created', when: 'A new conversation is created',                             order: 1 },
+  { channel: 'slack', event: 'assigned-to-me',          label: 'Conversation assigned to me', when: 'A conversation is assigned to me',                          order: 2 },
+  { channel: 'slack', event: 'new-message-in-assigned', label: 'New message in a conversation already assigned to me', when: 'A new message arrives in a conversation assigned to me', order: 3 },
+  { channel: 'slack', event: 'sla-breach',              label: 'SLA breach', when: 'An SLA is breached',                                           order: 4 },
 
   // WhatsApp
-  { channel: 'whatsapp', event: 'new-conversation',        label: 'New conversation created',                             order: 1 },
-  { channel: 'whatsapp', event: 'assigned-to-me',          label: 'Conversation assigned to me',                          order: 2 },
-  { channel: 'whatsapp', event: 'new-message-in-assigned', label: 'New message in a conversation already assigned to me', order: 3 },
-  { channel: 'whatsapp', event: 'sla-breach',              label: 'SLA Breaches',                                         order: 4 },
+  { channel: 'whatsapp', event: 'new-conversation',        label: 'New conversation created', when: 'A new conversation is created',                             order: 1 },
+  { channel: 'whatsapp', event: 'assigned-to-me',          label: 'Conversation assigned to me', when: 'A conversation is assigned to me',                          order: 2 },
+  { channel: 'whatsapp', event: 'new-message-in-assigned', label: 'New message in a conversation already assigned to me', when: 'A new message arrives in a conversation assigned to me', order: 3 },
+  { channel: 'whatsapp', event: 'sla-breach',              label: 'SLA Breaches', when: 'An SLA is breached',                                         order: 4 },
 
   // SMS
-  { channel: 'sms', event: 'new-conversation',        label: 'New conversation created',                             order: 1 },
-  { channel: 'sms', event: 'assigned-to-me',          label: 'Conversation assigned to me',                          order: 2 },
-  { channel: 'sms', event: 'new-message-in-assigned', label: 'New message in a conversation already assigned to me', order: 3 },
-  { channel: 'sms', event: 'sla-breach',              label: 'SLA Breaches',                                         order: 4 },
+  { channel: 'sms', event: 'new-conversation',        label: 'New conversation created', when: 'A new conversation is created',                             order: 1 },
+  { channel: 'sms', event: 'assigned-to-me',          label: 'Conversation assigned to me', when: 'A conversation is assigned to me',                          order: 2 },
+  { channel: 'sms', event: 'new-message-in-assigned', label: 'New message in a conversation already assigned to me', when: 'A new message arrives in a conversation assigned to me', order: 3 },
+  { channel: 'sms', event: 'sla-breach',              label: 'SLA Breaches', when: 'An SLA is breached',                                         order: 4 },
 
   // Voice
-  { channel: 'voice', event: 'note-mention', label: 'Notes mentioning me', order: 1 },
-  { channel: 'voice', event: 'sla-breach',   label: 'SLA Breaches',        order: 2 },
+  { channel: 'voice', event: 'note-mention', label: 'Notes mentioning me', when: 'Someone mentions me in a note', order: 1 },
+  { channel: 'voice', event: 'sla-breach',   label: 'SLA Breaches', when: 'An SLA is breached',        order: 2 },
 ];
 
 /* ---------- Queries ---------- */

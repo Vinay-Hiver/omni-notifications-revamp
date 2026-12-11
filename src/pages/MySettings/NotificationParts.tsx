@@ -22,7 +22,7 @@ export function SectionTitle({ title, text }: { title: string; text: string }) {
 
 /* ---------- Notification sound (own section in every version; layout from omni-notifications 02.html) ---------- */
 
-type ToneValue = ToneId | 'none'
+export type ToneValue = ToneId | 'none'
 const toneName = (v: ToneValue) => (v === 'none' ? 'No sound' : TONES.find((t) => t.id === v)?.label ?? 'Select tone')
 
 /**
@@ -72,16 +72,41 @@ const channelName = (c: (typeof CHANNELS)[number]) => c.label.replace(/^For | In
  * Sound 2 from the canvas: one sound for all notifications first; below it a switch for a sound per channel.
  * Switch on: the single picker is disabled and every channel gets its own picker, tagged when it differs from the rest.
  */
-export function Tones({ tones, onChange, onSilentChange }: {
+type SoundProps = {
   tones: Record<ChannelId, ToneId>
   onChange: (id: ChannelId, t: ToneId) => void
   /** Channels that currently play no sound, so callers can disable their Sound checkboxes */
   onSilentChange?: (silent: ChannelId[]) => void
-}) {
+}
+
+/** The "Notification sound" section: title plus the sound settings card. */
+export function Tones(props: SoundProps) {
+  return (
+    <section className="notif__section">
+      <SectionTitle title="Notification sound" text="Choose the sound that plays when a notification arrives" />
+      <SoundSettings {...props} />
+    </section>
+  )
+}
+
+/**
+ * One sound for all notifications, or (switch on) a sound per channel.
+ * plain: no card chrome, for use inside another container (Hybrid's Sound row).
+ * onToneChange: the sound in use, or 'mixed' when channels differ.
+ */
+/** The sound picker's own state, kept by a parent when the picker unmounts (Hybrid's modal). */
+export function useSoundState(tones: Record<ChannelId, ToneId>) {
   const [perChannel, setPerChannel] = useState(false)
   const [single, setSingle] = useState<ToneValue>(() => tones[CHANNELS[0].id])
   // Per-channel picks may be "No sound"; the parent only stores real tones
   const [silent, setSilent] = useState<Partial<Record<ChannelId, boolean>>>({})
+  return { perChannel, setPerChannel, single, setSingle, silent, setSilent }
+}
+export type SoundState = ReturnType<typeof useSoundState>
+
+export function SoundSettings({ tones, onChange, onSilentChange, onToneChange, plain, sound }: SoundProps & { onToneChange?: (t: ToneValue | 'mixed') => void; plain?: boolean; sound?: SoundState }) {
+  const own = useSoundState(tones)
+  const { perChannel, setPerChannel, single, setSingle, silent, setSilent } = sound ?? own
   const channelValue = (id: ChannelId): ToneValue => (silent[id] ? 'none' : tones[id])
 
   // The sound most channels use; it becomes the single sound when per-channel is turned off
@@ -92,6 +117,8 @@ export function Tones({ tones, onChange, onSilentChange }: {
   const silentIds = CHANNELS.filter((c) => (perChannel ? channelValue(c.id) : single) === 'none').map((c) => c.id)
   const silentKey = silentIds.join(',')
   useEffect(() => { onSilentChange?.(silentKey ? (silentKey.split(',') as ChannelId[]) : []) }, [silentKey]) // eslint-disable-line react-hooks/exhaustive-deps
+  const inUse: ToneValue | 'mixed' = !perChannel ? single : counts.size > 1 ? 'mixed' : main
+  useEffect(() => { onToneChange?.(inUse) }, [inUse]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const setChannel = (id: ChannelId, v: ToneValue) => {
     setSilent((s) => ({ ...s, [id]: v === 'none' }))
@@ -105,9 +132,7 @@ export function Tones({ tones, onChange, onSilentChange }: {
   }
 
   return (
-    <section className="notif__section">
-      <SectionTitle title="Notification sound" text="Choose the sound that plays when a notification arrives" />
-      <div className="notif__sound">
+      <div className={plain ? 'notif__sound notif__sound--plain' : 'notif__sound'}>
         <div className="notif__sound-row">
           <span className={`text-body-md-medium ${perChannel ? 'notif__sound-muted' : 'notif__sound-title'}`}>Sound for all notifications</span>
           <ToneSelect label="Sound for all notifications" value={single} disabled={perChannel} onChange={setSingle} />
@@ -129,6 +154,5 @@ export function Tones({ tones, onChange, onSilentChange }: {
           </div>
         )}
       </div>
-    </section>
   )
 }

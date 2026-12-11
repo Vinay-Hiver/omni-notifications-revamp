@@ -1,6 +1,6 @@
 // Notification settings: one page per approach (/approach-1 … -4). Top right: the approach switcher, plus Option tabs when an approach has more than one.
-// 1 Channel first: one channel open at a time. 2 Event first - A: group cards; 3 Event first - B: tables (both ./EventFirst.tsx). 4 Hybrid: not built yet.
-// Data: ./notificationsData.ts. Each event only has In-app / Sound / Desktop checkboxes; tones are their own section.
+// 1 Channel first; 2 Event first - A (group cards); 3 Event first - B and 4 Hybrid (tables, ./EventFirst.tsx). Notification settings (./Hybrid.tsx) sits on top of all four and greys out switched-off columns.
+// Data: ./notificationsData.ts. Each event only has In-app / Sound / Desktop checkboxes; tones are set in the Sound modal.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Tabs } from '../../components/Tabs'
 import { Table, type TableColumn } from '../../components/Table'
@@ -13,26 +13,25 @@ import {
   getChannelEvents, getChannels,
   type ChannelId, type Delivery, type DeliveryMethod, type EventId,
 } from './notificationsData'
-import { SectionTitle, Tones, initialTones } from './NotificationParts'
-import { EventTables, EventGroupCards } from './EventFirst'
+import { SectionTitle } from './NotificationParts'
+import { EventTables, EventGroupCards, type DeliveryLock } from './EventFirst'
 import { ApproachSwitcher } from './ApproachSwitcher'
+import { HybridSettings, type Methods } from './Hybrid'
 import './NotificationSettings.css'
 
 export type Approach = 1 | 2 | 3 | 4
 type Key = `${ChannelId}:${EventId}`
 type Settings = Record<Key, Delivery>
 
-/** Options per approach; Option tabs show only when an approach has more than one. Hybrid (4) is not built yet. */
-const OPTIONS: Record<Approach, { value: string; label: string; render: () => ReactNode }[]> = {
+/** Options per approach; Option tabs show only when an approach has more than one. Hybrid (4): Event first - B tables, columns linked to the switches. */
+const OPTIONS: Record<Approach, { value: string; label: string; render: (lock: DeliveryLock) => ReactNode }[]> = {
   1: [
-    { value: '1', label: 'Option 1', render: () => <ChannelSummary /> },
+    { value: '1', label: 'Option 1', render: (l) => <ChannelSummary {...l} /> },
   ],
-  2: [{ value: '1', label: 'Option 1', render: () => <EventGroupCards /> }],
-  3: [{ value: '1', label: 'Option 1', render: () => <EventTables /> }],
-  4: [{ value: '1', label: 'Option 1', render: () => <NotBuilt /> }],
+  2: [{ value: '1', label: 'Option 1', render: (l) => <EventGroupCards {...l} /> }],
+  3: [{ value: '1', label: 'Option 1', render: (l) => <EventTables {...l} /> }],
+  4: [{ value: '1', label: 'Option 1', render: (l) => <EventTables {...l} /> }],
 }
-
-const NotBuilt = () => <p className="text-body-md-regular my-settings__subtle">Not built yet.</p>
 
 const CHANNELS = getChannels()
 const ROWS = CHANNELS.flatMap((c) => getChannelEvents(c.id).map((ce) => ({ ...ce, key: `${c.id}:${ce.event}` as Key })))
@@ -47,6 +46,10 @@ export function NotificationSettings({ approach = 1, onApproachChange }: { appro
   // A new approach starts on its first option
   useEffect(() => setOption(OPTIONS[approach][0].value), [approach])
   const current = options.find((o) => o.value === option) ?? options[0]
+  // Notification settings drive every approach: switched-off methods grey out, No sound channels disable Sound
+  const [methods, setMethods] = useState<Methods>({ sound: true, desktop: false })
+  const [silent, setSilent] = useState<ChannelId[]>([])
+  const lock: DeliveryLock = { off: { sound: !methods.sound, desktop: !methods.desktop }, silent }
   return (
     <div className="notif">
       {/* Same heading bar and spacing as Admin Panel › Shared Inboxes */}
@@ -61,7 +64,7 @@ export function NotificationSettings({ approach = 1, onApproachChange }: { appro
         }
       />
       {/* key: each option starts from its own fresh state */}
-      <div className={`notif__body notif__body--a${approach}`} key={`${approach}-${current.value}`}>{current.render()}</div>
+      <div className={`notif__body notif__body--a${approach}`} key={`${approach}-${current.value}`}><HybridSettings value={methods} onChange={setMethods} onSilentChange={setSilent} />{current.render(lock)}</div>
     </div>
   )
 }
@@ -76,12 +79,9 @@ type LabelRow = { kind: 'labels'; key: string }
 type SummaryRow = Row | LabelRow
 const isLabelRow = (r: SummaryRow): r is LabelRow => 'kind' in r
 
-function ChannelSummary() {
+function ChannelSummary({ off, silent }: DeliveryLock) {
   const [settings, setSettings] = useState<Settings>(initialSettings)
-  const [tones, setTones] = useState(initialTones)
-  const [open, setOpen] = useState<ChannelId | null>('email')
-  // Channels set to "No sound": their Sound checkboxes are disabled
-  const [silent, setSilent] = useState<ChannelId[]>([])
+  const [open, setOpen] = useState<ChannelId | null>(null)
 
   const flip = (key: Key, method: DeliveryMethod, on: boolean) =>
     setSettings((s) => ({ ...s, [key]: { ...s[key], [method]: on } }))
@@ -89,7 +89,7 @@ function ChannelSummary() {
   return (
     <>
       <section className="notif__section">
-        <SectionTitle title="Notifications" text="Open a channel to choose In-app, Sound and Desktop for each notification." />
+        <SectionTitle title="Notification types" text="Open a channel to choose In-app, Sound and Desktop for each notification." />
         <div className="notif__cards">
           {CHANNELS.map((c) => {
             const rows = ROWS.filter((r) => r.channel === c.id)
@@ -102,9 +102,9 @@ function ChannelSummary() {
               {
                 key: 'label',
                 header: null,
-                render: (r) => isLabelRow(r) ? <span className="notif__event text-body-sm-medium notif__muted">Events</span> : (
+                render: (r) => isLabelRow(r) ? <span className="notif__event text-body-sm-medium notif__muted">Notify me when</span> : (
                   <span className="notif__event">
-                    {r.label}
+                    {r.when}
                     {r.info && (
                       // portal: the card clips its content (overflow hidden for the open/close animation)
                       <Tooltip portal content={NOTIFICATION_EVENTS[r.event].description}>
@@ -119,9 +119,9 @@ function ChannelSummary() {
                 width: 96,
                 header: null,
                 // Column names sit in the Events row; the rest are checkboxes
-                render: (r: SummaryRow) => isLabelRow(r) ? <span className="notif__col-head">{m.label}</span> : (
+                render: (r: SummaryRow) => isLabelRow(r) ? <span className={off[m.id] ? 'notif__col-head notif__col-head--off' : 'notif__col-head'} title={off[m.id] ? `${m.label} notifications are off` : undefined}>{m.label}</span> : (
                   <span className="notif__cell">
-                    <Checkbox aria-label={`${m.label}: ${r.label}`} checked={settings[r.key][m.id]} disabled={m.id === 'sound' && silent.includes(c.id)} onChange={(e) => flip(r.key, m.id, e.target.checked)} />
+                    <Checkbox aria-label={`${m.label}: ${r.when}`} checked={settings[r.key][m.id]} disabled={!!off[m.id] || (m.id === 'sound' && silent.includes(c.id))} onChange={(e) => flip(r.key, m.id, e.target.checked)} />
                   </span>
                 ),
               })),
@@ -140,7 +140,8 @@ function ChannelSummary() {
                 }
                 render={(showRows) => (
                   <div className="notif__summary-table">
-                    <Table aria-label={`${name} notifications`} columns={columns} rows={showRows ? tableRows : []} getRowId={(r) => r.key} />
+                    {/* key: the table keeps rows it has drawn, so it redraws when a method is switched on or off */}
+                    <Table key={`${!!off.sound}-${!!off.desktop}-${silent.join()}`} aria-label={`${name} notifications`} columns={columns} rows={showRows ? tableRows : []} getRowId={(r) => r.key} />
                   </div>
                 )}
               />
@@ -148,8 +149,6 @@ function ChannelSummary() {
           })}
         </div>
       </section>
-
-      <Tones tones={tones} onChange={(id, t) => setTones((s) => ({ ...s, [id]: t }))} onSilentChange={setSilent} />
     </>
   )
 }

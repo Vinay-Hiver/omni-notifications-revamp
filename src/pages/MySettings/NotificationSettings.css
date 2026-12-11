@@ -6,8 +6,8 @@
 /* Max width per approach: change one without touching the others */
 .notif__body--a1 { --notif-max-width: 800px; }
 .notif__body--a2 { --notif-max-width: 1000px; }
-.notif__body--a3 { --notif-max-width: 1000px; }
-.notif__body--a4 { --notif-max-width: 1000px; }
+.notif__body--a3 { --notif-max-width: 900px; }
+.notif__body--a4 { --notif-max-width: 800px; }
 .notif__channel { display: inline-flex; align-items: center; gap: var(--spacing2); }
 /* Event name lines up with the channel name above it (chevron 16 + gap 8) */
 .notif__event { display: inline-flex; align-items: center; gap: var(--spacing1); padding-left: var(--spacing6); color: var(--slateTextBody); }
@@ -92,3 +92,6 @@
 .notif__switcher { display: inline-flex; }
 .notif__switcher > .hot-btn { min-width: 160px; justify-content: space-between; }
 .notif__switcher-menu { width: 200px; }
+
+/* Column of a method switched off in Notification settings */
+.notif__col-head--off { color: var(--slateTextDisabled); }
