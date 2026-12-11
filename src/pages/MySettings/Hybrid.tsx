@@ -73,7 +73,13 @@ export function HybridSettings({ value, onChange, onSilentChange }: { value?: Me
   // Blocked: a red banner above the card until closed; then the card carries the help link
   const [bannerClosed, setBannerClosed] = useState(false)
   const toggleDesktop = (on: boolean) => { set('desktop', on); if (on) { setBannerClosed(false); ask() } }
-  const denied = methods.desktop && !asking && (perm === 'default' || perm === 'denied')
+  // Blocked in the browser: the switch turns off and is disabled (only browser settings can unblock it);
+  // the denied line and banner show whatever the switch was. A dismissed prompt just turns the switch back off.
+  const blocked = perm === 'denied'
+  const denied = blocked && !asking
+  useEffect(() => {
+    if (methods.desktop && !asking && (perm === 'denied' || perm === 'default')) set('desktop', false)
+  }, [perm, asking]) // eslint-disable-line react-hooks/exhaustive-deps
   const { name: browserName, help } = browser()
   const testDesktop = () => {
     new Notification('Hiver', { body: 'This is a test notification.' })
@@ -131,7 +137,7 @@ export function HybridSettings({ value, onChange, onSilentChange }: { value?: Me
               </span>
             )}
           </span>
-          <span className="hy__switch"><Switch aria-label="Desktop notifications" checked={methods.desktop} onChange={(e) => toggleDesktop(e.target.checked)} /></span>
+          <span className="hy__switch"><Switch aria-label="Desktop notifications" checked={methods.desktop && !blocked} disabled={blocked} onChange={(e) => toggleDesktop(e.target.checked)} /></span>
         </div>
       </div>
       {/* HOT Modal is only the panel: this layer dims the page and centres it; clicking outside cancels */}
