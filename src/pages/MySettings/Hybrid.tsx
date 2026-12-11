@@ -63,20 +63,23 @@ export function HybridSettings({ value, onChange, onSilentChange }: { value?: Me
   const [sent, setSent] = useState(false)
   // While the browser's prompt is open, keep the plain description; show a state only once they allow or block
   const [asking, setAsking] = useState(false)
+  // The prompt closed without Allow (dismissed, or the browser answered for the user): show the denied state too
+  const [refused, setRefused] = useState(false)
   const ask = async () => {
     if (perm !== 'default') return
     setAsking(true)
     const p = await Notification.requestPermission()
     setPerm(p)
+    setRefused(p !== 'granted')
     setAsking(false)
   }
   // Blocked: a red banner above the card until closed; then the card carries the help link
   const [bannerClosed, setBannerClosed] = useState(false)
-  const toggleDesktop = (on: boolean) => { set('desktop', on); if (on) { setBannerClosed(false); ask() } }
+  const toggleDesktop = (on: boolean) => { set('desktop', on); if (on) { setBannerClosed(false); setRefused(false); ask() } }
   // Blocked in the browser: the switch turns off and is disabled (only browser settings can unblock it);
-  // the denied line and banner show whatever the switch was. A dismissed prompt just turns the switch back off.
+  // the denied line and banner show whatever the switch was. A dismissed prompt also shows them, but the switch stays usable to ask again.
   const blocked = perm === 'denied'
-  const denied = blocked && !asking
+  const denied = (blocked || refused) && !asking
   useEffect(() => {
     if (methods.desktop && !asking && (perm === 'denied' || perm === 'default')) set('desktop', false)
   }, [perm, asking]) // eslint-disable-line react-hooks/exhaustive-deps
