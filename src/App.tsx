@@ -16,8 +16,9 @@ const approachFromPath = (): Approach | null => {
 }
 
 export default function App() {
-  const [approach, setApproach] = useState(approachFromPath)
-  const [page, setPage] = useState<Page>(approach ? 'settings' : 'home')
+  // Opening the site starts on Notifications Settings › Channel first (/approach-1); Conversations stays a click away in the Main nav
+  const [approach, setApproach] = useState<Approach>(() => approachFromPath() ?? 1)
+  const [page, setPage] = useState<Page>('settings')
   // Keep the address in step: Notifications Settings lives at /approach-N, everything else at /
   useEffect(() => {
     const path = page === 'settings' ? `/approach-${approach ?? 1}` : '/'
