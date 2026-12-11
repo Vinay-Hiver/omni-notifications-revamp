@@ -130,11 +130,11 @@ export function SoundSettings({ tones, onChange, onSilentChange, onToneChange, p
   return (
       <div className={plain ? 'notif__sound notif__sound--plain' : 'notif__sound'}>
         <div className="notif__sound-row">
-          <span className={`text-body-md-medium ${perChannel ? 'notif__sound-muted' : 'notif__sound-title'}`}>Notification sound</span>
+          <span className={`text-body-md-regular ${perChannel ? 'notif__sound-muted' : 'notif__sound-title'}`}>Notification sound</span>
           <ToneSelect label="Notification sound" value={single} disabled={perChannel} onChange={setSingle} />
         </div>
         <div className="notif__sound-row notif__sound-row--switch">
-          <span className="text-body-md-medium notif__sound-title">Use different sounds per channel</span>
+          <span className="text-body-md-regular notif__sound-title">Use different sounds per channel</span>
           <Switch aria-label="Use different sounds per channel" checked={perChannel} onChange={(e) => togglePerChannel(e.target.checked)} />
         </div>
         {perChannel && (
