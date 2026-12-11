@@ -36,3 +36,52 @@
 .hy__banner { display: flex; align-items: center; gap: var(--spacing2); margin-bottom: var(--spacing3); padding: var(--spacing2) var(--spacing2) var(--spacing2) var(--spacing4); border: 1px solid var(--errorBorderLight); border-radius: var(--radius8); background: var(--errorSurfaceSubtle); color: var(--errorTextTitle); animation: hy-fade 200ms cubic-bezier(0.22, 1, 0.36, 1); }
 .hy__banner-text { flex: 1; }
 .hy__banner-link { display: inline-flex; flex-shrink: 0; align-items: center; gap: var(--spacing1); margin-right: var(--spacing2); color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+/* Event modal (Hybrid): the notification's name, then the channel table in its own container */
+/* 16px from the text to the table: the line box adds ~1px below the letters */
+.hy__event-body { display: flex; flex-direction: column; gap: calc(var(--spacing4) - 1px); }
+.hy__event-for { margin: 0; color: var(--slateTextSubtle); }
+.hy__event-name { color: var(--slateTextTitle); }
+.hy__event-table { border: 1px solid var(--slateBorderMild); border-radius: var(--radius8); overflow: hidden; }
+.hy__event-table .hot-table-wrap { border: 0; border-radius: 0; }
+/* Event modal rows: 48px */
+.hy__event-table .hot-table__row, .hy__event-table .hot-table__td { height: 48px; }
+.hy__event-table .hot-table__td { padding-top: 0; padding-bottom: 0; }
+/* Hybrid B: channel rows opened under a notification */
+.hy__inline-chan { padding-left: var(--spacing5); color: var(--slateTextBody); }
+/* Hybrid B, open: one card border around the split table and the channel container */
+.hy__split { border: 1px solid var(--slateBorderMild); border-radius: var(--radius8); overflow: hidden; }
+.hy__split .hot-table-wrap { border: 0; border-radius: 0; }
+.hy__rest thead, .hy__rest .hot-table__row:has(.hot-table__th) { display: none; }
+/* The channel list in its own container, 16px in from the card's sides */
+.hy__panel { margin: var(--spacing2) var(--spacing4) var(--spacing4); border: 1px solid var(--slateBorderMild); border-radius: var(--radius8); }
+/* Checkbox columns line up with the table's (80px each, centred 40 / 120 / 200px from the card's right edge):
+   inside the container's 16px inset that is 48 / 112 / 48px wide columns */
+.hy__panel-row { display: grid; grid-template-columns: minmax(0, 1fr) 48px 112px 48px; align-items: center; height: 44px; padding-left: var(--spacing4); }
+/* Hybrid B list: shared header, group titles, a card per notification. Every row uses the same grid, so checkboxes line up. */
+.hyb__grid { display: grid; grid-template-columns: minmax(0, 1fr) 80px 80px 80px; align-items: center; column-gap: 0; }
+/* No side padding; the right side keeps the cards' inset (16px + 1px border) so the column labels stay over the checkboxes */
+/* Right side keeps the cards' inset (16px + 1px border) so the column labels stay over the checkboxes */
+.hyb__head { padding: 0 calc(var(--spacing4) + 1px) var(--spacing3) 0; margin-top: var(--spacing2); border-bottom: 1px solid var(--slateBorderMild); }
+/* 12px under the header's divider (the section's own 16px gap, less 4px) */
+.hyb__head + .hyb__group { margin-top: calc(var(--spacing3) - var(--spacing4)); }
+.hyb__head-label { color: var(--slateTextSubtle); }
+.hyb__col { text-align: center; color: var(--slateTextSubtle); }
+.hyb__col--off { color: var(--slateTextDisabled); }
+/* A titled card per group: 12px title to card, 24px between groups (the section's own 16px gap + 8px) */
+.hyb__group { display: flex; flex-direction: column; gap: var(--spacing2); margin-top: var(--spacing2); }
+/* the card's 1px border sits outside the rows, so the header gets the same transparent border (above) */
+.hyb__group-title { margin: 0 0 var(--spacing1); color: var(--slateTextTitle); }
+.hyb__groupcard { display: flex; flex-direction: column; border: 1px solid var(--slateBorderMild); border-radius: var(--radius8); background: var(--slateSurfaceWhite); overflow: hidden; }
+.hyb__card { padding: var(--spacing3) var(--spacing4); }
+.hyb__card + .hyb__card { border-top: 1px solid var(--slateBorderMild); }
+/* Channels inside the card: their own container; -1px keeps its columns on the card's grid despite its border */
+.hyb__chans { margin: var(--spacing3) -1px 0 0; border: 1px solid var(--slateBorderMild); border-radius: var(--radius8); }
+.hyb__chan { height: 44px; padding-left: var(--spacing4); }
+.hyb__card .ef__stack { padding: 0; }
+/* While its channels are open, the notification's whole section gets a subtle tint; the channel list shares it */
+.hyb__card--open { background: var(--slateSurfaceSubtle); }
+/* "Customize per channel" appears on hover of the row; stays while open or keyboard-focused */
+.hyb__reveal { display: inline-flex; align-items: center; gap: inherit; opacity: 0; transition: opacity 120ms ease; }
+/* :focus-visible, not :focus-within: after a mouse click the link keeps focus, which kept it showing */
+.hyb__card:hover .hyb__reveal, .hyb__card--open .hyb__reveal, .hyb__reveal:has(:focus-visible) { opacity: 1; }
+.hyb__reveal .ef__dot { opacity: 1; }

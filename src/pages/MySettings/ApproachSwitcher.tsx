@@ -1,4 +1,4 @@
-// Switcher top right of every Notifications Settings page: jump to any approach (/approach-1 … /approach-4).
+// Switcher top right of every Notifications Settings page: jump to any approach (/approach-1 … /approach-5).
 import { Fragment, useRef, useState } from 'react'
 import { Button } from '../../components/Button'
 import { Popover } from '../../components/Popover'
@@ -9,7 +9,7 @@ import type { Approach } from './NotificationSettings'
 export const APPROACH_GROUPS: { value: Approach; label: string }[][] = [
   [{ value: 1, label: 'Channel first' }],
   [{ value: 2, label: 'Event first - A' }, { value: 3, label: 'Event first - B' }],
-  [{ value: 4, label: 'Hybrid' }],
+  [{ value: 4, label: 'Hybrid A' }, { value: 5, label: 'Hybrid B' }],
 ]
 const ALL = APPROACH_GROUPS.flat()
 

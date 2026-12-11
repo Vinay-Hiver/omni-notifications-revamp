@@ -9,9 +9,9 @@ import type { Approach } from './pages/MySettings/NotificationSettings'
 
 type Page = 'home' | 'admin' | 'settings'
 
-// /approach-1 … /approach-4 open My Settings › Notifications Settings on that approach.
+// /approach-1 … /approach-5 open My Settings › Notifications Settings on that approach.
 const approachFromPath = (): Approach | null => {
-  const m = window.location.pathname.match(/^\/approach-([1-4])\/?$/)
+  const m = window.location.pathname.match(/^\/approach-([1-5])\/?$/)
   return m ? (Number(m[1]) as Approach) : null
 }
 

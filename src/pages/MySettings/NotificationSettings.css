@@ -7,7 +7,7 @@
 .notif__body--a1 { --notif-max-width: 800px; }
 .notif__body--a2 { --notif-max-width: 1000px; }
 .notif__body--a3 { --notif-max-width: 900px; }
-.notif__body--a4 { --notif-max-width: 800px; }
+.notif__body--a4, .notif__body--a5 { --notif-max-width: 800px; }
 .notif__channel { display: inline-flex; align-items: center; gap: var(--spacing2); }
 /* Event name lines up with the channel name above it (chevron 16 + gap 8) */
 .notif__event { display: inline-flex; align-items: center; gap: var(--spacing1); padding-left: var(--spacing6); color: var(--slateTextBody); }
@@ -95,3 +95,10 @@
 
 /* Column of a method switched off in Notification settings */
 .notif__col-head--off { color: var(--slateTextDisabled); }
+/* Save bar: pinned under the scrolling body, on every approach */
+.notif__savebar { flex-shrink: 0; display: flex; align-items: center; justify-content: flex-end; gap: var(--spacing3); box-sizing: border-box; height: 60px; padding: 0 var(--spacing5); border-top: 1px solid var(--slateBorderMild); background: var(--slateSurfaceWhite); }
+.notif__saved { margin-right: auto; color: var(--slateTextSubtle); }
+.notif__confirm-text { margin: 0; color: var(--slateTextBody); }
+/* HOT draws every disabled button as a grey fill; a disabled secondary button keeps its outline look, just faded */
+.notif__savebar .notif__restore button:disabled { background: var(--slateSurfaceWhite); border: 1px solid var(--slateBorderMild); color: var(--slateTextDisabled); box-shadow: none; }
+.notif__restore { display: inline-flex; }

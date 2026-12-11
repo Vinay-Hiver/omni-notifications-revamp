@@ -13,7 +13,7 @@ import { CHANNEL_EVENTS, DELIVERY_METHODS, NOTIFICATION_EVENTS, getChannel, getC
 import { SectionTitle } from './NotificationParts'
 import './EventFirst.css'
 
-const GROUPS: { id: string; title: string; events: EventId[] }[] = [
+export const GROUPS: { id: string; title: string; events: EventId[] }[] = [
   { id: 'conversations', title: 'Conversations', events: ['new-conversation', 'assigned-to-me', 'new-message-in-assigned'] },
   { id: 'alerts', title: 'Mentions and alerts', events: ['note-mention', 'sla-breach', 'pm-task-activity'] },
 ]
@@ -22,7 +22,7 @@ type Settings = Record<EventId, Delivery>
 const initialSettings = (): Settings =>
   Object.fromEntries(Object.values(NOTIFICATION_EVENTS).map((e) => [e.id, { ...e.defaults }])) as Settings
 
-const INTRO = 'Choose how each notification reaches you, and for which channels.'
+export const INTRO = 'Choose how each notification reaches you, and for which channels.'
 
 type Channels = Record<EventId, ChannelId[]>
 const initialChannels = (): Channels =>
@@ -38,11 +38,11 @@ function useEventSettings() {
   return { settings, set, channels, setEventChannels }
 }
 
-const channelName = (id: ChannelId) => (getChannel(id)?.label ?? id).replace(/^For | Inbox$/g, '')
+export const channelName = (id: ChannelId) => (getChannel(id)?.label ?? id).replace(/^For | Inbox$/g, '')
 
 // Both event-first approaches word the picked channels with exceptionLabel (below)
 const ALL = '__all'
-const LABEL_ORDER: ChannelId[] = ['email', 'chat', 'slack', 'sms', 'voice', 'whatsapp']
+export const LABEL_ORDER: ChannelId[] = ['email', 'chat', 'slack', 'sms', 'voice', 'whatsapp']
 /** Channel dropdown: a button naming the picked channels, opening a checkbox Dropdown (All channels, then each channel that has this event). */
 function ChannelSelect({ event, value, onChange, buttonLabel, variant = 'secondary', editIcon = false, anchorRef }: {
   event: EventId; value: ChannelId[]; onChange: (v: ChannelId[]) => void
@@ -93,7 +93,7 @@ function ChannelSelect({ event, value, onChange, buttonLabel, variant = 'seconda
 }
 
 /** Name only; notifications flagged with info in the data (PM tool task activity) explain themselves in a tooltip. */
-function EventName({ id, regular = false, when = false }: { id: EventId; regular?: boolean; when?: boolean }) {
+export function EventName({ id, regular = false, when = false }: { id: EventId; regular?: boolean; when?: boolean }) {
   const e = NOTIFICATION_EVENTS[id]
   const info = CHANNEL_EVENTS.some((ce) => ce.event === id && ce.info)
   return (
@@ -170,7 +170,7 @@ export function EventTables({ off, silent }: DeliveryLock) {
 // Channel subtext, no "Channels:" label; the value says the scope ("name the exception"):
 // none on → "Notifications off"; one on, or a one-channel notification → "Only Email";
 // every channel it has → "All channels"; all but one → "All channels except WhatsApp"; otherwise → "Chat and Slack"
-function exceptionLabel(available: ChannelId[], picked: ChannelId[]) {
+export function exceptionLabel(available: ChannelId[], picked: ChannelId[]) {
   const names = (ids: ChannelId[]) => {
     const n = LABEL_ORDER.filter((c) => ids.includes(c)).map(channelName)
     return n.length === 1 ? n[0] : `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}`

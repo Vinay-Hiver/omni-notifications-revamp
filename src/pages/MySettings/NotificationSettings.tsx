@@ -1,8 +1,10 @@
 // Notification settings: one page per approach (/approach-1 … -4). Top right: the approach switcher, plus Option tabs when an approach has more than one.
-// 1 Channel first; 2 Event first - A (group cards); 3 Event first - B and 4 Hybrid (tables, ./EventFirst.tsx). Notification settings (./Hybrid.tsx) sits on top of all four and greys out switched-off columns.
+// 1 Channel first; 2 Event first - A (group cards); 3 Event first - B (tables), both ./EventFirst.tsx; 4 Hybrid A and 5 Hybrid B: group cards, per-channel settings in a modal (A) or inline (B), ./HybridEvents.tsx. Notification settings (./Hybrid.tsx) sits on top of all five and greys out switched-off columns.
 // Data: ./notificationsData.ts. Each event only has In-app / Sound / Desktop checkboxes; tones are set in the Sound modal.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Tabs } from '../../components/Tabs'
+import { Button } from '../../components/Button'
+import { Modal } from '../../components/Modal'
 import { Table, type TableColumn } from '../../components/Table'
 import { Checkbox } from '../../components/Checkbox'
 import { Tooltip } from '../../components/Tooltip'
@@ -17,20 +19,22 @@ import { SectionTitle } from './NotificationParts'
 import { EventTables, EventGroupCards, type DeliveryLock } from './EventFirst'
 import { ApproachSwitcher } from './ApproachSwitcher'
 import { HybridSettings, type Methods } from './Hybrid'
+import { HybridEventCards, HybridEventList } from './HybridEvents'
 import './NotificationSettings.css'
 
-export type Approach = 1 | 2 | 3 | 4
+export type Approach = 1 | 2 | 3 | 4 | 5
 type Key = `${ChannelId}:${EventId}`
 type Settings = Record<Key, Delivery>
 
-/** Options per approach; Option tabs show only when an approach has more than one. Hybrid (4): Event first - B tables, columns linked to the switches. */
+/** Options per approach; Option tabs show only when an approach has more than one. Hybrid A (4) and B (5): Event first - A group cards, per-channel settings in a modal or inline (./HybridEvents.tsx). */
 const OPTIONS: Record<Approach, { value: string; label: string; render: (lock: DeliveryLock) => ReactNode }[]> = {
   1: [
     { value: '1', label: 'Option 1', render: (l) => <ChannelSummary {...l} /> },
   ],
   2: [{ value: '1', label: 'Option 1', render: (l) => <EventGroupCards {...l} /> }],
   3: [{ value: '1', label: 'Option 1', render: (l) => <EventTables {...l} /> }],
-  4: [{ value: '1', label: 'Option 1', render: (l) => <EventTables {...l} /> }],
+  4: [{ value: '1', label: 'Option 1', render: (l) => <HybridEventCards {...l} /> }],
+  5: [{ value: '1', label: 'Option 1', render: (l) => <HybridEventList {...l} /> }],
 }
 
 const CHANNELS = getChannels()
@@ -40,6 +44,8 @@ const initialSettings = (): Settings =>
   Object.fromEntries(ROWS.map((r) => [r.key, { ...NOTIFICATION_EVENTS[r.event].defaults }])) as Settings
 
 /** One page per approach (/approach-1, -2, -3); its options switch from the tabs top right, in the heading bar. */
+const DEFAULT_METHODS: Methods = { sound: true, desktop: false }
+
 export function NotificationSettings({ approach = 1, onApproachChange }: { approach?: Approach; onApproachChange?: (a: Approach) => void }) {
   const options = OPTIONS[approach]
   const [option, setOption] = useState(options[0].value)
@@ -47,9 +53,30 @@ export function NotificationSettings({ approach = 1, onApproachChange }: { appro
   useEffect(() => setOption(OPTIONS[approach][0].value), [approach])
   const current = options.find((o) => o.value === option) ?? options[0]
   // Notification settings drive every approach: switched-off methods grey out, No sound channels disable Sound
-  const [methods, setMethods] = useState<Methods>({ sound: true, desktop: false })
+  const [methods, setMethods] = useState<Methods>(DEFAULT_METHODS)
   const [silent, setSilent] = useState<ChannelId[]>([])
   const lock: DeliveryLock = { off: { sound: !methods.sound, desktop: !methods.desktop }, silent }
+
+  // Save bar: Save turns on after any change. Restore defaults redraws everything from its defaults.
+  const [dirty, setDirty] = useState(false)
+  const [savedCustom, setSavedCustom] = useState(false) // saved settings differ from defaults
+  const [resets, setResets] = useState(0)
+  const [justSaved, setJustSaved] = useState(false)
+  // Restore defaults is on only when something differs from the defaults (changed since load or since the last restore)
+  const [atDefaults, setAtDefaults] = useState(true)
+  const [confirming, setConfirming] = useState(false)
+  useEffect(() => { setDirty(false); setSavedCustom(false); setAtDefaults(true) }, [approach, option])
+  const markChanged = () => { setDirty(true); setAtDefaults(false) }
+  const save = () => { setDirty(false); setSavedCustom(!atDefaults); setJustSaved(true); setTimeout(() => setJustSaved(false), 2000) }
+  const restore = () => { setMethods(DEFAULT_METHODS); setSilent([]); setResets((n) => n + 1); setDirty(savedCustom); setAtDefaults(true); setConfirming(false) }
+  const changeMethods = (m: Methods) => { setMethods(m); markChanged() }
+  // Any control changed inside the page counts. Inside a modal, only its Save counts (Cancel throws the changes away).
+  const markIfInPage = (t: EventTarget) => { if (!(t as HTMLElement).closest?.('.hy__overlay')) markChanged() }
+  const markIfModalSave = (t: EventTarget) => {
+    const b = (t as HTMLElement).closest?.('button')
+    if (b?.closest('.hy__overlay') && b.textContent?.trim() === 'Save') markChanged()
+    else if (!b?.closest('.hy__overlay') && (t as HTMLElement).closest?.('[role="option"], [role="menuitemcheckbox"], [role="menuitemradio"]')) markChanged()
+  }
   return (
     <div className="notif">
       {/* Same heading bar and spacing as Admin Panel › Shared Inboxes */}
@@ -64,7 +91,26 @@ export function NotificationSettings({ approach = 1, onApproachChange }: { appro
         }
       />
       {/* key: each option starts from its own fresh state */}
-      <div className={`notif__body notif__body--a${approach}`} key={`${approach}-${current.value}`}><HybridSettings value={methods} onChange={setMethods} onSilentChange={setSilent} />{current.render(lock)}</div>
+      <div className={`notif__body notif__body--a${approach}`} key={`${approach}-${current.value}-${resets}`} onChange={(e) => markIfInPage(e.target)} onClick={(e) => markIfModalSave(e.target)}><HybridSettings value={methods} onChange={changeMethods} onSilentChange={setSilent} />{current.render(lock)}</div>
+      {/* Sticky: the body scrolls above it */}
+      <div className="notif__savebar">
+        {justSaved && <span className="text-body-sm-regular notif__saved" role="status">Changes saved</span>}
+        <span className="notif__restore"><Button variant="secondary" size="sm" disabled={atDefaults} onClick={() => setConfirming(true)}>Restore defaults</Button></span>
+        <Button variant="primary" size="sm" disabled={!dirty} onClick={save}>Save</Button>
+      </div>
+      {/* Same overlay as the other modals (Hybrid.css); clicking outside or Escape cancels */}
+      {confirming && (
+        <div className="hy__overlay" onClick={(e) => { if (e.target === e.currentTarget) setConfirming(false) }} onKeyDown={(e) => { if (e.key === 'Escape') setConfirming(false) }}>
+          <Modal
+            title="Restore default notification settings?"
+            width={500}
+            onClose={() => setConfirming(false)}
+            actions={<><Button variant="secondary" size="sm" onClick={() => setConfirming(false)}>Cancel</Button><Button variant="error" size="sm" onClick={restore}>Restore defaults</Button></>}
+          >
+            <p className="text-body-md-regular notif__confirm-text">Your current notification and sound choices will be discarded and reset to the recommended defaults.</p>
+          </Modal>
+        </div>
+      )}
     </div>
   )
 }
