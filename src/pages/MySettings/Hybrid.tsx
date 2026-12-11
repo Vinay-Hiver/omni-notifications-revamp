@@ -7,7 +7,7 @@ import { Modal } from '../../components/Modal'
 import { Switch } from '../../components/Switch'
 import { Icon } from '../../icons'
 import { SectionTitle, SoundSettings, initialTones, useSoundState, type SoundState } from './NotificationParts'
-import { getChannels, type ChannelId } from './notificationsData'
+import { TONES, getChannels, type ChannelId } from './notificationsData'
 import './Hybrid.css'
 
 // Icons supplied by the user (the HOT set has no speaker or browser icon)
@@ -99,9 +99,12 @@ export function HybridSettings({ value, onChange, onSilentChange }: { value?: Me
           <span className="hy__text">
             <span className="text-body-md-medium hy__title">Sound notifications</span>
             <span className="text-body-sm-regular hy__sub">
-              Play a sound when a notification arrives.
-              {/* HOT has no text-link component; a plain button styled with tokens */}
-              {methods.sound && <> <button type="button" className="hy__link text-body-sm-medium" onClick={openSounds}>Choose sounds</button></>}
+              {/* Off: generic. On: says what plays, and the link opens the sounds modal.
+                  HOT has no text-link component; a plain button styled with tokens */}
+              {!methods.sound ? 'Play a sound when a notification arrives.'
+                : sound.perChannel
+                  ? <>Each channel plays its own sound. <button type="button" className="hy__link text-body-sm-medium" onClick={openSounds}>Edit sounds</button></>
+                  : <>Plays {TONES.find((t) => t.id === sound.single)?.label} tone for new notifications. <button type="button" className="hy__link text-body-sm-medium" onClick={openSounds}>Change sound</button></>}
             </span>
           </span>
           <span className="hy__switch"><Switch aria-label="Sound notifications" checked={methods.sound} onChange={(e) => set('sound', e.target.checked)} /></span>

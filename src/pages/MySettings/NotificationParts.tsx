@@ -27,7 +27,7 @@ const toneName = (v: ToneValue) => (v === 'none' ? 'No sound' : TONES.find((t) =
 
 /**
  * Tone picker: a button naming the tone, opening a list where each tone has a play button (preview) and a label (pick),
- * a tick on the picked one, then a divider and "No sound". HOT Dropdown has no per-row play button, so the list is built here.
+ * a tick on the picked one. HOT Dropdown has no per-row play button, so the list is built here.
  */
 function ToneSelect({ value, onChange, disabled, label }: { value: ToneValue; onChange: (v: ToneValue) => void; disabled?: boolean; label: string }) {
   const [open, setOpen] = useState(false)
@@ -55,11 +55,7 @@ function ToneSelect({ value, onChange, disabled, label }: { value: ToneValue; on
               {value === t.id && <span className="notif__tone-check"><Icon name="tick" size={14} /></span>}
             </div>
           ))}
-          <div className="notif__tone-divider" aria-hidden />
-          <div className={value === 'none' ? 'notif__tone-opt notif__tone-opt--on' : 'notif__tone-opt'} role="option" aria-selected={value === 'none'}>
-            <button type="button" className="text-body-sm-regular notif__tone-label notif__tone-label--none" onClick={() => pick('none')}>No sound</button>
-            {value === 'none' && <span className="notif__tone-check"><Icon name="tick" size={14} /></span>}
-          </div>
+          {/* No "No sound" option: the Sound notifications switch turns sound off */}
         </div>
       </Popover>
     </span>
@@ -134,12 +130,12 @@ export function SoundSettings({ tones, onChange, onSilentChange, onToneChange, p
   return (
       <div className={plain ? 'notif__sound notif__sound--plain' : 'notif__sound'}>
         <div className="notif__sound-row">
-          <span className={`text-body-md-medium ${perChannel ? 'notif__sound-muted' : 'notif__sound-title'}`}>Sound for all notifications</span>
-          <ToneSelect label="Sound for all notifications" value={single} disabled={perChannel} onChange={setSingle} />
+          <span className={`text-body-md-medium ${perChannel ? 'notif__sound-muted' : 'notif__sound-title'}`}>Notification sound</span>
+          <ToneSelect label="Notification sound" value={single} disabled={perChannel} onChange={setSingle} />
         </div>
         <div className="notif__sound-row notif__sound-row--switch">
-          <span className="text-body-md-medium notif__sound-title">Use a different sound for each channel</span>
-          <Switch aria-label="Use a different sound for each channel" checked={perChannel} onChange={(e) => togglePerChannel(e.target.checked)} />
+          <span className="text-body-md-medium notif__sound-title">Use different sounds per channel</span>
+          <Switch aria-label="Use different sounds per channel" checked={perChannel} onChange={(e) => togglePerChannel(e.target.checked)} />
         </div>
         {perChannel && (
           <div className="notif__sound-table" role="table" aria-label="Sound per channel">

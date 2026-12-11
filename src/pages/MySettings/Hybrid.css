@@ -6,16 +6,19 @@
 .hy__text { flex: 1; display: flex; flex-direction: column; gap: var(--spacing05); min-width: 0; }
 .hy__sub { color: var(--slateTextSubtle); }
 .hy__sub--warn { color: var(--orange700); }
-.hy__icon { display: inline-flex; flex-shrink: 0; margin-top: var(--spacing05); color: var(--slateTextBody); }
+.hy__icon { display: inline-flex; align-self: center; align-items: center; justify-content: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: var(--radius8); background: var(--slateSurfaceSubtle); color: var(--slateTextBody); }
 /* Text link inside the subtext */
 .hy__link { display: inline-flex; align-items: center; gap: var(--spacing1); vertical-align: bottom; padding: 0; text-decoration: none; border: 0; background: none; color: var(--primarySurfaceDefault); cursor: pointer; }
 .hy__link:hover { text-decoration: underline; }
 
-/* Sound settings without their card chrome (kept for reuse) */
-.notif__sound--plain { border: 0; border-radius: 0; background: none; overflow: visible; gap: var(--spacing3); }
-.notif__sound--plain > .notif__sound-row,
-.notif__sound--plain > .notif__sound-row:first-child { min-height: 0; padding: 0; border: 0; }
-.notif__sound--plain .notif__sound-table { margin: 0; background: var(--slateSurfaceWhite); }
+/* Sound settings without their card chrome (in the sound modal).
+   .notif__sound doubled: NotificationSettings.css loads after this file, so equal-weight rules would lose */
+.notif__sound.notif__sound--plain { border: 0; border-radius: 0; background: none; overflow: visible; gap: var(--spacing4); }
+.notif__sound.notif__sound--plain > .notif__sound-row,
+.notif__sound.notif__sound--plain > .notif__sound-row:first-child { min-height: 0; padding: 0; border: 0; }
+/* Divider between "Sound for all notifications" and the per-channel switch, 16px each side */
+.notif__sound.notif__sound--plain > .notif__sound-row:first-child { padding-bottom: var(--spacing4); border-bottom: 1px solid var(--slateBorderLight); }
+.notif__sound.notif__sound--plain .notif__sound-table { margin: 0; background: var(--slateSurfaceWhite); }
 
 /* Dimmed layer behind the sound modal (HOT has no overlay token, so slate900 at 40%) */
 .hy__overlay { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--slate900) 40%, transparent); }
