@@ -9,7 +9,7 @@ import type { Approach } from './NotificationSettings'
 export const APPROACH_GROUPS: { value: Approach; label: string }[][] = [
   [{ value: 1, label: 'Channel first' }],
   // Event first - B (3) is hidden from the menu; it still opens at /approach-3
-  [{ value: 2, label: 'Event first - A' }],
+  [{ value: 2, label: 'Event first' }],
   [{ value: 4, label: 'Hybrid A' }, { value: 5, label: 'Hybrid B' }],
 ]
 const ALL = [...APPROACH_GROUPS.flat(), { value: 3 as Approach, label: 'Event first - B' }]
