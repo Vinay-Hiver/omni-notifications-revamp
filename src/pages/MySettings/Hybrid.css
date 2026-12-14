@@ -1,6 +1,6 @@
 /* Notification settings: Sound and Desktop rows, subtext links, sound modal */
 .hy__card { border: 1px solid var(--slateBorderMild); border-radius: var(--radius8); background: var(--slateSurfaceWhite); }
-.hy__row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--spacing3); min-height: 56px; padding: var(--spacing3) var(--spacing4); box-sizing: border-box; }
+.hy__row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--spacing3); min-height: 56px; padding: 14px var(--spacing4); box-sizing: border-box; }
 .hy__row + .hy__row { border-top: 1px solid var(--slateBorderLight); }
 .hy__title { color: var(--slateTextTitle); }
 .hy__text { flex: 1; display: flex; flex-direction: column; gap: var(--spacing05); min-width: 0; }
@@ -85,3 +85,10 @@
 /* :focus-visible, not :focus-within: after a mouse click the link keeps focus, which kept it showing */
 .hyb__card:hover .hyb__reveal, .hyb__card--open .hyb__reveal, .hyb__reveal:has(:focus-visible) { opacity: 1; }
 .hyb__reveal .ef__dot { opacity: 1; }
+/* Show message preview: inside the Desktop card, below its row */
+.hy__preview { flex-direction: column; align-items: flex-start; gap: var(--spacing05); padding-left: calc(var(--spacing4) + 40px + var(--spacing3)); }
+/* Example line under the checkbox, aligned with its label text */
+.hy__example { padding-left: 22px; }
+/* Divider above the preview starts at the checkbox (same left edge as the Desktop text), not at the card edge */
+.hy__row.hy__preview { position: relative; border-top: 0; }
+.hy__preview::before { content: ''; position: absolute; top: 0; right: 0; left: calc(var(--spacing4) + 40px + var(--spacing3)); border-top: 1px solid var(--slateBorderLight); }

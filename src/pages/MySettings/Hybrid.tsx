@@ -3,6 +3,7 @@
 // On Hybrid (/approach-4) the switches also grey out their column in Notification types.
 import { useEffect, useState } from 'react'
 import { Button } from '../../components/Button'
+import { Checkbox } from '../../components/Checkbox'
 import { Modal } from '../../components/Modal'
 import { Switch } from '../../components/Switch'
 import { Icon } from '../../icons'
@@ -75,6 +76,8 @@ export function HybridSettings({ value, onChange, onSilentChange }: { value?: Me
   }
   // Blocked: a red banner above the card until closed; then the card carries the help link
   const [bannerClosed, setBannerClosed] = useState(false)
+  // Privacy: whether desktop notifications carry the customer's message (off by default)
+  const [showPreview, setShowPreview] = useState(false)
   const toggleDesktop = (on: boolean) => { set('desktop', on); if (on) { setBannerClosed(false); setRefused(false); ask() } }
   // Blocked in the browser: the switch turns off and is disabled (only browser settings can unblock it);
   // the denied line and banner show whatever the switch was. A dismissed prompt also shows them, but the switch stays usable to ask again.
@@ -142,6 +145,19 @@ export function HybridSettings({ value, onChange, onSilentChange }: { value?: Me
           </span>
           <span className="hy__switch"><Switch aria-label="Desktop notifications" checked={methods.desktop && !blocked} disabled={blocked} onChange={(e) => toggleDesktop(e.target.checked)} /></span>
         </div>
+        {/* Message preview: part of Desktop notifications, shown while Desktop is on */}
+        {methods.desktop && !blocked && (
+          <div className="hy__row hy__preview">
+            <Checkbox
+              checked={showPreview}
+              onChange={(e) => setShowPreview(e.target.checked)}
+              label={<span className="text-body-md-regular hy__title">Show customer message in notifications</span>}
+            />
+            <span className="text-body-sm-regular hy__sub hy__example">
+              Example: New chat from Emma • {showPreview ? 'Hi, I need help with my account' : 'You have a new message'}
+            </span>
+          </div>
+        )}
       </div>
       {/* HOT Modal is only the panel: this layer dims the page and centres it; clicking outside cancels */}
       {snap && (
