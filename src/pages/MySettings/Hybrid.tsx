@@ -95,7 +95,10 @@ export function HybridSettings({ value, onChange, onSilentChange }: { value?: Me
 
   return (
     <section className="notif__section">
-      <SectionTitle title="Notification settings" text="Choose how notifications reach you" />
+      <SectionTitle
+        title="Notification settings"
+        text={<>Choose how notifications reach you. <a className="hy__link text-body-md-regular" href={help} target="_blank" rel="noreferrer">Learn more <Icon name="newtab" size={14} /></a></>}
+      />
       {/* HOT has no banner component: tokens + Icon + ghost Button */}
       {denied && !bannerClosed && (
         <div className="hy__banner" role="alert">
@@ -115,8 +118,8 @@ export function HybridSettings({ value, onChange, onSilentChange }: { value?: Me
                   HOT has no text-link component; a plain button styled with tokens */}
               {!methods.sound ? 'Play a sound when a notification arrives.'
                 : sound.perChannel
-                  ? <>Each channel plays its own sound. <button type="button" className="hy__link text-body-sm-medium" onClick={openSounds}>Edit sounds</button></>
-                  : <>Plays {TONES.find((t) => t.id === sound.single)?.label} tone for new notifications. <button type="button" className="hy__link text-body-sm-medium" onClick={openSounds}>Change sound</button></>}
+                  ? <>Each channel plays its own sound. <button type="button" className="hy__link hy__link--quiet text-body-sm-regular" onClick={openSounds}>Edit sounds</button></>
+                  : <>Plays {TONES.find((t) => t.id === sound.single)?.label} tone for new notifications. <button type="button" className="hy__link hy__link--quiet text-body-sm-regular" onClick={openSounds}>Change sound</button></>}
             </span>
           </span>
           <span className="hy__switch"><Switch aria-label="Sound notifications" checked={methods.sound} onChange={(e) => set('sound', e.target.checked)} /></span>
@@ -129,7 +132,9 @@ export function HybridSettings({ value, onChange, onSilentChange }: { value?: Me
               {/* Not allowed: the denied line replaces the description */}
               {!denied && 'Get notified, even when Hiver is in the background.'}
               {methods.desktop && perm === 'granted' && (
-                <> <button type="button" className="hy__link text-body-sm-medium" onClick={testDesktop}>{sent ? 'Test sent. Check your screen' : 'Send test notification'}</button></>
+                <> {sent
+                  ? <span role="status">Test notification sent</span>
+                  : <button type="button" className="hy__link hy__link--quiet text-body-sm-regular" onClick={testDesktop}>Send test notification</button>}</>
               )}
               {denied && (bannerClosed
                 ? <>Notification permission denied. <a className="hy__link text-body-sm-medium" href={help} target="_blank" rel="noreferrer">How to enable notifications <Icon name="newtab" size={14} /></a></>
@@ -146,7 +151,8 @@ export function HybridSettings({ value, onChange, onSilentChange }: { value?: Me
           <span className="hy__switch"><Switch aria-label="Desktop notifications" checked={methods.desktop && !blocked} disabled={blocked} onChange={(e) => toggleDesktop(e.target.checked)} /></span>
         </div>
         {/* Message preview: part of Desktop notifications, shown while Desktop is on */}
-        {methods.desktop && !blocked && (
+        <div className={methods.desktop && !blocked ? 'notif__collapse notif__collapse--open' : 'notif__collapse'}>
+          <div>
           <div className="hy__row hy__preview">
             <Checkbox
               checked={showPreview}
@@ -157,7 +163,8 @@ export function HybridSettings({ value, onChange, onSilentChange }: { value?: Me
               Example: New chat from Emma • {showPreview ? 'Hi, I need help with my account' : 'You have a new message'}
             </span>
           </div>
-        )}
+          </div>
+        </div>
       </div>
       {/* HOT Modal is only the panel: this layer dims the page and centres it; clicking outside cancels */}
       {snap && (

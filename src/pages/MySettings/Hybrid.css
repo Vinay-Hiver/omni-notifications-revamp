@@ -94,3 +94,5 @@
 .hy__preview::before { content: ''; position: absolute; top: 0; right: 0; left: calc(var(--spacing4) + 40px + var(--spacing3)); border-top: 1px solid var(--slateBorderLight); }
 /* Notification sounds modal is 460px; HOT Modal only offers 400 or 500 */
 .hy__overlay--sound > * { width: 460px !important; max-width: calc(100vw - 32px); }
+/* Action links in the settings rows (Change sound, Send test notification): body colour, regular weight, underlined so they still read as clickable */
+.hy__link.hy__link--quiet { color: var(--slateTextBody); text-decoration: underline; }
