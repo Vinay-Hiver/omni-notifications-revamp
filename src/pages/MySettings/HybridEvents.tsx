@@ -6,8 +6,8 @@ import { Table, type TableColumn } from '../../components/Table'
 import { Checkbox } from '../../components/Checkbox'
 import { Button } from '../../components/Button'
 import { Modal } from '../../components/Modal'
-import { DELIVERY_METHODS, NOTIFICATION_EVENTS, getChannelsForEvent, type ChannelId, type Delivery, type DeliveryMethod, type EventId } from './notificationsData'
-import { SectionTitle } from './NotificationParts'
+import { DELIVERY_METHODS, NOTIFICATION_EVENTS, getChannelsForEvent, noInApp, type ChannelId, type Delivery, type DeliveryMethod, type EventId } from './notificationsData'
+import { SectionTitle, RealtimeTip } from './NotificationParts'
 import { EventName, GROUPS, INTRO, LABEL_ORDER, channelName, exceptionLabel, type DeliveryLock } from './EventFirst'
 import './EventFirst.css'
 import './Hybrid.css'
@@ -15,7 +15,7 @@ import './Hybrid.css'
 type PerChannel = Record<EventId, Partial<Record<ChannelId, Delivery>>>
 const channelsOf = (id: EventId) => LABEL_ORDER.filter((c) => getChannelsForEvent(id).includes(c))
 const initial = (): PerChannel =>
-  Object.fromEntries(Object.values(NOTIFICATION_EVENTS).map((e) => [e.id, Object.fromEntries(channelsOf(e.id).map((c) => [c, { ...e.defaults }]))])) as PerChannel
+  Object.fromEntries(Object.values(NOTIFICATION_EVENTS).map((e) => [e.id, Object.fromEntries(channelsOf(e.id).map((c) => [c, { ...e.defaults, ...(noInApp(c, e.id) && { bell: false }) }]))])) as PerChannel
 
 /** Row-level state of a method across an event's channels */
 const across = (ev: Partial<Record<ChannelId, Delivery>>, channels: ChannelId[], m: DeliveryMethod) => {
@@ -36,9 +36,9 @@ export function HybridEventCards({ off, silent, inline = false }: DeliveryLock &
     setData((d) => ({ ...d, [id]: { ...d[id], [c]: { ...d[id][c]!, [m]: on } } }))
 
   // Usable channels for a method: Sound skips channels set to No sound
-  const usable = (channels: ChannelId[], m: DeliveryMethod) => (m === 'sound' ? channels.filter((c) => !silent.includes(c)) : channels)
+  const usable = (id: EventId, channels: ChannelId[], m: DeliveryMethod) => (m === 'sound' ? channels.filter((c) => !silent.includes(c)) : m === 'bell' ? channels.filter((c) => !noInApp(c, id)) : channels)
   const setAll = (id: EventId, m: DeliveryMethod, on: boolean) => {
-    const apply = (ev: Partial<Record<ChannelId, Delivery>>) => Object.fromEntries(channelsOf(id).map((c) => [c, { ...ev[c]!, [m]: usable([c], m).length ? on : ev[c]![m] }]))
+    const apply = (ev: Partial<Record<ChannelId, Delivery>>) => Object.fromEntries(channelsOf(id).map((c) => [c, { ...ev[c]!, [m]: usable(id, [c], m).length ? on : ev[c]![m] }]))
     setData((d) => ({ ...d, [id]: apply(d[id]) }))
   }
 
@@ -78,11 +78,11 @@ export function HybridEventCards({ off, silent, inline = false }: DeliveryLock &
             width: 80,
             header: <span className={off[m.id] ? 'ef__col ef__col--off' : 'ef__col'} title={off[m.id] ? `${m.label} notifications are off` : undefined}>{m.label}</span>,
             render: (r: Row) => {
-              const chans = usable(channelsOf(r.id), m.id)
+              const chans = usable(r.id, channelsOf(r.id), m.id)
               const st = across(data[r.id], chans, m.id)
               return (
                 <span className="ef__cell">
-                  <Checkbox aria-label={`${m.label}: ${NOTIFICATION_EVENTS[r.id].when}`} checked={st.checked} indeterminate={st.mixed} disabled={!!off[m.id] || chans.length === 0} onChange={(e) => setAll(r.id, m.id, st.mixed ? true : e.target.checked)} />
+                  <RealtimeTip show={m.id === 'bell' && channelsOf(r.id).length > 0 && usable(r.id, channelsOf(r.id), 'bell').length === 0}><Checkbox aria-label={`${m.label}: ${NOTIFICATION_EVENTS[r.id].when}`} checked={st.checked} indeterminate={st.mixed} disabled={!!off[m.id] || chans.length === 0} onChange={(e) => setAll(r.id, m.id, st.mixed ? true : e.target.checked)} /></RealtimeTip>
                 </span>
               )
             },
@@ -108,7 +108,7 @@ export function HybridEventCards({ off, silent, inline = false }: DeliveryLock &
                   <span className="text-body-md-regular ef__title">{channelName(c)}</span>
                   {DELIVERY_METHODS.map((m) => (
                     <span key={m.id} className="ef__cell">
-                      <Checkbox aria-label={`${m.label} on ${channelName(c)}`} checked={!!data[id][c]?.[m.id]} disabled={!!off[m.id] || (m.id === 'sound' && silent.includes(c))} onChange={(e) => setChannel(id, c, m.id, e.target.checked)} />
+                      <RealtimeTip show={m.id === 'bell' && noInApp(c, id)}><Checkbox aria-label={`${m.label} on ${channelName(c)}`} checked={!!data[id][c]?.[m.id]} disabled={!!off[m.id] || (m.id === 'sound' && silent.includes(c)) || (m.id === 'bell' && noInApp(c, id))} onChange={(e) => setChannel(id, c, m.id, e.target.checked)} /></RealtimeTip>
                     </span>
                   ))}
                 </div>
@@ -143,7 +143,7 @@ function EventModal({ id, draft, off, silent, onChange, onCancel, onSave }: Deli
   onChange: (d: Partial<Record<ChannelId, Delivery>>) => void; onCancel: () => void; onSave: () => void
 }) {
   const chans = channelsOf(id)
-  const lockedFor = (c: ChannelId, m: DeliveryMethod) => !!off[m] || (m === 'sound' && silent.includes(c))
+  const lockedFor = (c: ChannelId, m: DeliveryMethod) => !!off[m] || (m === 'sound' && silent.includes(c)) || (m === 'bell' && noInApp(c, id))
   const columns: TableColumn<{ id: ChannelId }>[] = [
     { key: 'name', header: <span className="text-body-sm-medium ef__desc">Channel</span>, render: (r) => <span className="text-body-md-regular ef__title">{channelName(r.id)}</span> },
     ...DELIVERY_METHODS.map((m) => ({
@@ -152,7 +152,7 @@ function EventModal({ id, draft, off, silent, onChange, onCancel, onSave }: Deli
       header: <span className={off[m.id] ? 'ef__col ef__col--off' : 'ef__col'} title={off[m.id] ? `${m.label} notifications are off` : undefined}>{m.label}</span>,
       render: (r: { id: ChannelId }) => (
         <span className="ef__cell">
-          <Checkbox aria-label={`${m.label} on ${channelName(r.id)}`} checked={!!draft[r.id]?.[m.id]} disabled={lockedFor(r.id, m.id)} onChange={(e) => onChange({ ...draft, [r.id]: { ...draft[r.id]!, [m.id]: e.target.checked } })} />
+          <RealtimeTip show={m.id === 'bell' && noInApp(r.id, id)}><Checkbox aria-label={`${m.label} on ${channelName(r.id)}`} checked={!!draft[r.id]?.[m.id]} disabled={lockedFor(r.id, m.id)} onChange={(e) => onChange({ ...draft, [r.id]: { ...draft[r.id]!, [m.id]: e.target.checked } })} /></RealtimeTip>
         </span>
       ),
     })),
@@ -184,11 +184,11 @@ function EventModal({ id, draft, off, silent, onChange, onCancel, onSave }: Deli
 export function HybridEventList({ off, silent }: DeliveryLock) {
   const [data, setData] = useState<PerChannel>(initial)
   const [open, setOpen] = useState<EventId | null>(null)
-  const usable = (channels: ChannelId[], m: DeliveryMethod) => (m === 'sound' ? channels.filter((c) => !silent.includes(c)) : channels)
+  const usable = (id: EventId, channels: ChannelId[], m: DeliveryMethod) => (m === 'sound' ? channels.filter((c) => !silent.includes(c)) : m === 'bell' ? channels.filter((c) => !noInApp(c, id)) : channels)
   const setChannel = (id: EventId, c: ChannelId, m: DeliveryMethod, on: boolean) =>
     setData((d) => ({ ...d, [id]: { ...d[id], [c]: { ...d[id][c]!, [m]: on } } }))
   const setAll = (id: EventId, m: DeliveryMethod, on: boolean) =>
-    setData((d) => ({ ...d, [id]: Object.fromEntries(channelsOf(id).map((c) => [c, { ...d[id][c]!, [m]: usable([c], m).length ? on : d[id][c]![m] }])) }))
+    setData((d) => ({ ...d, [id]: Object.fromEntries(channelsOf(id).map((c) => [c, { ...d[id][c]!, [m]: usable(id, [c], m).length ? on : d[id][c]![m] }])) }))
 
   return (
     <section className="notif__section ef__section ef__section--narrow hyb">
@@ -227,10 +227,10 @@ export function HybridEventList({ off, silent }: DeliveryLock) {
                     </span>
                   </span>
                   {DELIVERY_METHODS.map((m) => {
-                    const st = across(data[id], usable(chans, m.id), m.id)
+                    const st = across(data[id], usable(id, chans, m.id), m.id)
                     return (
                       <span key={m.id} className="ef__cell">
-                        <Checkbox aria-label={`${m.label}: ${NOTIFICATION_EVENTS[id].when}`} checked={st.checked} indeterminate={st.mixed} disabled={!!off[m.id] || usable(chans, m.id).length === 0} onChange={(e) => setAll(id, m.id, st.mixed ? true : e.target.checked)} />
+                        <RealtimeTip show={m.id === 'bell' && channelsOf(id).length > 0 && usable(id, channelsOf(id), 'bell').length === 0}><Checkbox aria-label={`${m.label}: ${NOTIFICATION_EVENTS[id].when}`} checked={st.checked} indeterminate={st.mixed} disabled={!!off[m.id] || usable(id, chans, m.id).length === 0} onChange={(e) => setAll(id, m.id, st.mixed ? true : e.target.checked)} /></RealtimeTip>
                       </span>
                     )
                   })}
@@ -242,7 +242,7 @@ export function HybridEventList({ off, silent }: DeliveryLock) {
                         <span className="text-body-md-regular ef__title">{channelName(c)}</span>
                         {DELIVERY_METHODS.map((m) => (
                           <span key={m.id} className="ef__cell">
-                            <Checkbox aria-label={`${m.label} on ${channelName(c)}`} checked={!!data[id][c]?.[m.id]} disabled={!!off[m.id] || (m.id === 'sound' && silent.includes(c))} onChange={(e) => setChannel(id, c, m.id, e.target.checked)} />
+                            <RealtimeTip show={m.id === 'bell' && noInApp(c, id)}><Checkbox aria-label={`${m.label} on ${channelName(c)}`} checked={!!data[id][c]?.[m.id]} disabled={!!off[m.id] || (m.id === 'sound' && silent.includes(c)) || (m.id === 'bell' && noInApp(c, id))} onChange={(e) => setChannel(id, c, m.id, e.target.checked)} /></RealtimeTip>
                           </span>
                         ))}
                       </div>

@@ -1,9 +1,10 @@
 // Shared by every approach: section heading and the Notification sound section (ported from omni-notifications 02.html).
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '../../components/Button'
 import { Popover } from '../../components/Popover'
 import { Switch } from '../../components/Switch'
 import { Icon } from '../../icons'
+import { Tooltip } from '../../components/Tooltip'
 import { TONES, getChannels, type ChannelId, type ToneId } from './notificationsData'
 import { playTone } from './playTone'
 
@@ -151,4 +152,9 @@ export function SoundSettings({ tones, onChange, onSilentChange, onToneChange, p
         )}
       </div>
   )
+}
+
+/** Wraps a disabled In-app checkbox on a real-time channel with a short reason on hover. */
+export function RealtimeTip({ show, children }: { show: boolean; children: ReactNode }) {
+  return show ? <Tooltip portal content="Not available for real-time channels"><span>{children}</span></Tooltip> : <>{children}</>
 }

@@ -66,6 +66,8 @@ export interface NotificationChannel {
   info?: string | true;
   /** Tone played by this channel until the user picks another. */
   defaultTone: ToneId;
+  /** Real-time channel: its notifications never show in the In-app panel, so In-app is off and disabled. */
+  realtime?: boolean;
 }
 
 export interface NotificationEvent {
@@ -94,10 +96,10 @@ export interface ChannelEvent {
 
 export const NOTIFICATION_CHANNELS: NotificationChannel[] = [
   { id: 'email',    label: 'For Email Inbox',    icon: 'emailinbox', order: 1, defaultTone: 'chime' },
-  { id: 'chat',     label: 'For Chat Inbox',     icon: 'chatinbox',  order: 2, defaultTone: 'pop', info: true },
-  { id: 'slack',    label: 'For Slack Inbox',    icon: 'slack',      order: 3, defaultTone: 'knock', info: true },
-  { id: 'whatsapp', label: 'For WhatsApp Inbox', icon: 'whatsapp',   order: 4, defaultTone: 'ping', info: true },
-  { id: 'sms',      label: 'For SMS Inbox',      icon: 'sms',        order: 5, defaultTone: 'tick', info: true },
+  { id: 'chat',     label: 'For Chat Inbox',     icon: 'chatinbox',  order: 2, defaultTone: 'pop', realtime: true, info: true },
+  { id: 'slack',    label: 'For Slack Inbox',    icon: 'slack',      order: 3, defaultTone: 'knock', realtime: true, info: true },
+  { id: 'whatsapp', label: 'For WhatsApp Inbox', icon: 'whatsapp',   order: 4, defaultTone: 'ping', realtime: true, info: true },
+  { id: 'sms',      label: 'For SMS Inbox',      icon: 'sms',        order: 5, defaultTone: 'tick', realtime: true, info: true },
   { id: 'voice',    label: 'For Voice Inbox',    icon: 'voice',      order: 6, defaultTone: 'bell' },
 ];
 
@@ -193,6 +195,13 @@ export const CHANNEL_EVENTS: ChannelEvent[] = [
 
 export const getChannels = (): NotificationChannel[] =>
   [...NOTIFICATION_CHANNELS].sort((a, b) => a.order - b.order);
+
+export const isRealtime = (id: ChannelId): boolean =>
+  !!NOTIFICATION_CHANNELS.find((c) => c.id === id)?.realtime;
+
+/** In-app is unavailable for real-time channels, except SLA breaches, which are always worth showing. */
+export const noInApp = (channel: ChannelId, event: EventId): boolean =>
+  isRealtime(channel) && event !== 'sla-breach';
 
 export const getChannel = (id: ChannelId): NotificationChannel | undefined =>
   NOTIFICATION_CHANNELS.find((c) => c.id === id);

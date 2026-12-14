@@ -12,10 +12,10 @@ import { Icon } from '../../icons'
 import { PageBar } from '../SharedInboxes/SharedInboxesPage'
 import {
   DELIVERY_METHODS, NOTIFICATION_EVENTS,
-  getChannelEvents, getChannels,
+  getChannelEvents, getChannels, noInApp,
   type ChannelId, type Delivery, type DeliveryMethod, type EventId,
 } from './notificationsData'
-import { SectionTitle } from './NotificationParts'
+import { SectionTitle, RealtimeTip } from './NotificationParts'
 import { EventTables, EventGroupCards, type DeliveryLock } from './EventFirst'
 import { ApproachSwitcher } from './ApproachSwitcher'
 import { HybridSettings, type Methods } from './Hybrid'
@@ -41,7 +41,7 @@ const CHANNELS = getChannels()
 const ROWS = CHANNELS.flatMap((c) => getChannelEvents(c.id).map((ce) => ({ ...ce, key: `${c.id}:${ce.event}` as Key })))
 
 const initialSettings = (): Settings =>
-  Object.fromEntries(ROWS.map((r) => [r.key, { ...NOTIFICATION_EVENTS[r.event].defaults }])) as Settings
+  Object.fromEntries(ROWS.map((r) => [r.key, { ...NOTIFICATION_EVENTS[r.event].defaults, ...(noInApp(r.channel, r.event) && { bell: false }) }])) as Settings
 
 /** One page per approach (/approach-1, -2, -3); its options switch from the tabs top right, in the heading bar. */
 const DEFAULT_METHODS: Methods = { sound: true, desktop: false }
@@ -167,7 +167,7 @@ function ChannelSummary({ off, silent }: DeliveryLock) {
                 // Column names sit in the Events row; the rest are checkboxes
                 render: (r: SummaryRow) => isLabelRow(r) ? <span className={off[m.id] ? 'notif__col-head notif__col-head--off' : 'notif__col-head'} title={off[m.id] ? `${m.label} notifications are off` : undefined}>{m.label}</span> : (
                   <span className="notif__cell">
-                    <Checkbox aria-label={`${m.label}: ${r.when}`} checked={settings[r.key][m.id]} disabled={!!off[m.id] || (m.id === 'sound' && silent.includes(c.id))} onChange={(e) => flip(r.key, m.id, e.target.checked)} />
+                    <RealtimeTip show={m.id === 'bell' && noInApp(c.id, r.event)}><Checkbox aria-label={`${m.label}: ${r.when}`} checked={settings[r.key][m.id]} disabled={!!off[m.id] || (m.id === 'sound' && silent.includes(c.id)) || (m.id === 'bell' && noInApp(c.id, r.event))} onChange={(e) => flip(r.key, m.id, e.target.checked)} /></RealtimeTip>
                   </span>
                 ),
               })),
@@ -180,7 +180,7 @@ function ChannelSummary({ off, silent }: DeliveryLock) {
                   <button type="button" className="notif__card-head" aria-expanded={isOpen} onClick={toggle}>
                     <Icon name={c.icon} size={16} />
                     <span className="text-body-md-medium notif__card-name">{name}</span>
-                    <span className="text-body-sm-regular notif__muted">{enabled ? `${enabled} enabled` : 'Off'}</span>
+                    <span className="text-body-sm-regular notif__muted">{enabled ? `${enabled} enabled` : 'Notifications off'}</span>
                     <span className={isOpen ? 'notif__chevron notif__chevron--open' : 'notif__chevron'}><Icon name="chevronright" size={16} /></span>
                   </button>
                 }
