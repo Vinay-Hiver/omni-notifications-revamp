@@ -161,7 +161,7 @@ export function HybridSettings({ value, onChange, onSilentChange }: { value?: Me
       </div>
       {/* HOT Modal is only the panel: this layer dims the page and centres it; clicking outside cancels */}
       {snap && (
-        <div className="hy__overlay" onClick={(e) => { if (e.target === e.currentTarget) cancelSounds() }} onKeyDown={(e) => { if (e.key === 'Escape') cancelSounds() }}>
+        <div className="hy__overlay hy__overlay--sound" onClick={(e) => { if (e.target === e.currentTarget) cancelSounds() }} onKeyDown={(e) => { if (e.key === 'Escape') cancelSounds() }}>
         <Modal
           title="Notification sounds"
           width={500}

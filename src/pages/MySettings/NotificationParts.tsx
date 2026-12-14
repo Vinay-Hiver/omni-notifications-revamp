@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '../../components/Button'
 import { Popover } from '../../components/Popover'
-import { Switch } from '../../components/Switch'
+import { Radio, RadioGroup } from '../../components/Radio'
 import { Icon } from '../../icons'
 import { Tooltip } from '../../components/Tooltip'
 import { TONES, getChannels, type ChannelId, type ToneId } from './notificationsData'
@@ -30,7 +30,7 @@ const toneName = (v: ToneValue) => (v === 'none' ? 'No sound' : TONES.find((t) =
  * Tone picker: a button naming the tone, opening a list where each tone has a play button (preview) and a label (pick),
  * a tick on the picked one. HOT Dropdown has no per-row play button, so the list is built here.
  */
-function ToneSelect({ value, onChange, disabled, label }: { value: ToneValue; onChange: (v: ToneValue) => void; disabled?: boolean; label: string }) {
+function ToneSelect({ value, onChange, disabled, label, placement = 'bottom-end' }: { value: ToneValue; onChange: (v: ToneValue) => void; disabled?: boolean; label: string; placement?: 'bottom-start' | 'bottom-end' }) {
   const [open, setOpen] = useState(false)
   const [playing, setPlaying] = useState<ToneId | null>(null)
   const ref = useRef<HTMLSpanElement>(null)
@@ -45,7 +45,7 @@ function ToneSelect({ value, onChange, disabled, label }: { value: ToneValue; on
       <Button variant="secondary" size="sm" disabled={disabled} iconRight={<Icon name="chevrondown" size={16} />} aria-label={`${label}: ${toneName(value)}`} onClick={() => setOpen((o) => !o)}>
         {toneName(value)}
       </Button>
-      <Popover open={open} onClose={() => setOpen(false)} anchorRef={ref} placement="bottom-end">
+      <Popover open={open} onClose={() => setOpen(false)} anchorRef={ref} placement={placement}>
         <div className="notif__tone-menu" role="listbox" aria-label={label}>
           {TONES.map((t) => (
             <div key={t.id} className={value === t.id ? 'notif__tone-opt notif__tone-opt--on' : 'notif__tone-opt'} role="option" aria-selected={value === t.id}>
@@ -128,29 +128,38 @@ export function SoundSettings({ tones, onChange, onSilentChange, onToneChange, p
     setPerChannel(on)
   }
 
+  const channelTable = (
+    <div className="notif__sound-table" role="table" aria-label="Sound per channel">
+      {CHANNELS.map((c) => (
+        <div key={c.id} className="notif__sound-row notif__sound-channel" role="row">
+          <span className="notif__sound-name" role="cell">
+            <span className="text-body-md-regular notif__sound-title">{channelName(c)}</span>
+          </span>
+          <span role="cell"><ToneSelect label={`Sound for ${channelName(c)}`} value={channelValue(c.id)} onChange={(v) => setChannel(c.id, v)} /></span>
+        </div>
+      ))}
+    </div>
+  )
+  // The selected option shows its own controls, the other stays a single line
+  const pickMode = (v: unknown) => {
+    const val = typeof v === 'string' ? v : (v as { target: { value: string } }).target.value
+    if ((val === 'channel') !== perChannel) togglePerChannel(val === 'channel')
+  }
   return (
-      <div className={plain ? 'notif__sound notif__sound--plain' : 'notif__sound'}>
-        <div className="notif__sound-row">
-          <span className={`text-body-md-regular ${perChannel ? 'notif__sound-muted' : 'notif__sound-title'}`}>Notification sound</span>
-          <ToneSelect label="Notification sound" value={single} disabled={perChannel} onChange={setSingle} />
-        </div>
-        <div className="notif__sound-row notif__sound-row--switch">
-          <span className="text-body-md-regular notif__sound-title">Use different sounds per channel</span>
-          <Switch aria-label="Use different sounds per channel" checked={perChannel} onChange={(e) => togglePerChannel(e.target.checked)} />
-        </div>
-        {perChannel && (
-          <div className="notif__sound-table" role="table" aria-label="Sound per channel">
-            {CHANNELS.map((c) => (
-              <div key={c.id} className="notif__sound-row notif__sound-channel" role="row">
-                <span className="notif__sound-name" role="cell">
-                  <span className="text-body-md-regular notif__sound-title">{channelName(c)}</span>
-                </span>
-                <span role="cell"><ToneSelect label={`Sound for ${channelName(c)}`} value={channelValue(c.id)} onChange={(v) => setChannel(c.id, v)} /></span>
-              </div>
-            ))}
-          </div>
-        )}
+    <div className={plain ? 'notif__sound notif__sound--radio notif__sound--plain' : 'notif__sound notif__sound--radio'}>
+      <div className="notif__radio-opt">
+        <RadioGroup name="sound-mode" value={perChannel ? 'channel' : 'single'} onChange={pickMode}>
+          <Radio value="single" label="Use a single sound for all notifications" />
+        </RadioGroup>
+        <div className={perChannel ? 'notif__collapse' : 'notif__collapse notif__collapse--open'}><div className="notif__radio-body"><ToneSelect label="Notification sound" value={single} onChange={setSingle} placement="bottom-start" /></div></div>
       </div>
+      <div className="notif__radio-opt">
+        <RadioGroup name="sound-mode" value={perChannel ? 'channel' : 'single'} onChange={pickMode}>
+          <Radio value="channel" label="Use different sounds per channel" />
+        </RadioGroup>
+        <div className={perChannel ? 'notif__collapse notif__collapse--open' : 'notif__collapse'}><div className="notif__radio-body">{channelTable}</div></div>
+      </div>
+    </div>
   )
 }
 
