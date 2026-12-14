@@ -15,7 +15,7 @@ export const initialTones = () => Object.fromEntries(CHANNELS.map((c) => [c.id, 
 export function SectionTitle({ title, text }: { title: string; text: ReactNode }) {
   return (
     <div>
-      <h2 className="text-body-md-semibold my-settings__title">{title}</h2>
+      <h2 className="text-body-lg-regular my-settings__title">{title}</h2>
       <p className="text-body-md-regular my-settings__subtle">{text}</p>
     </div>
   )

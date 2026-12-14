@@ -6,7 +6,7 @@
 .hy__text { flex: 1; display: flex; flex-direction: column; gap: var(--spacing05); min-width: 0; }
 .hy__sub { color: var(--slateTextSubtle); }
 .hy__sub--warn { color: var(--orange700); }
-.hy__icon { display: inline-flex; align-self: center; align-items: center; justify-content: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: var(--radius8); background: var(--slateSurfaceSubtle); color: var(--slateTextBody); }
+.hy__icon { display: inline-flex; align-self: flex-start; align-items: center; justify-content: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: var(--radius8); background: var(--slateSurfaceSubtle); color: var(--slateTextBody); }
 /* Text link inside the subtext */
 .hy__link { display: inline-flex; align-items: center; gap: var(--spacing1); vertical-align: bottom; padding: 0; text-decoration: none; border: 0; background: none; color: var(--primarySurfaceDefault); cursor: pointer; }
 .hy__link:hover { text-decoration: underline; }
@@ -23,7 +23,7 @@
 /* Dimmed layer behind the sound modal (HOT has no overlay token, so slate900 at 40%) */
 .hy__overlay { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--slate900) 40%, transparent); }
 /* Switch centred on the row's two lines */
-.hy__switch { display: inline-flex; align-self: center; }
+.hy__switch { display: inline-flex; align-items: center; align-self: flex-start; height: 40px; } /* centred on the title and description, same height as the icon, not on the whole row */
 /* Modal entrance: the layer fades in, the panel rises and settles (ease-out-quint) */
 .hy__overlay { animation: hy-fade 200ms cubic-bezier(0.22, 1, 0.36, 1); }
 .hy__overlay > * { animation: hy-rise 280ms cubic-bezier(0.22, 1, 0.36, 1); }
@@ -96,3 +96,6 @@
 .hy__overlay--sound > * { width: 460px !important; max-width: calc(100vw - 32px); }
 /* Action links in the settings rows (Change sound, Send test notification): body colour, regular weight, underlined so they still read as clickable */
 .hy__link.hy__link--quiet { color: var(--slateTextBody); text-decoration: underline; }
+/* Send a test notification: button under the Desktop description */
+.hy__test-sent { color: var(--slateTextBody); animation: hy-fade 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+.hy__test-tick { display: inline-flex; vertical-align: bottom; color: var(--green600); margin-right: var(--spacing1); }

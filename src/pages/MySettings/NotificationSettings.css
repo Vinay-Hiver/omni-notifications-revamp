@@ -1,7 +1,7 @@
 /* Notification settings. HOT tokens only; layout comes from Table. */
 .notif { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 /* Body: 16px top/bottom; 20px sides to line up with the PageBar title (bar padding is --spacing5) */
-.notif__body { flex: 1; overflow-y: auto; padding: var(--spacing4) var(--spacing5); display: flex; flex-direction: column; gap: var(--spacing6); }
+.notif__body { flex: 1; overflow-y: auto; padding: var(--spacing5); display: flex; flex-direction: column; gap: var(--spacing8); }
 .notif__section { display: flex; flex-direction: column; gap: var(--spacing4); max-width: var(--notif-max-width); }
 /* Max width per approach: change one without touching the others */
 .notif__body--a1 { --notif-max-width: 800px; }
@@ -34,7 +34,7 @@
 @media (prefers-reduced-motion: reduce) { .notif__card, .notif__chevron { transition: none; } }
 /* Approach 1: "All channels" label row sticks under the heading bar while the section scrolls.
    Negative top cancels .notif__body's top padding, so it sits flush with no gap. */
-.notif__allrow { position: sticky; top: calc(-1 * var(--spacing4)); z-index: 1; background: var(--slateSurfaceWhite); }
+.notif__allrow { position: sticky; top: calc(-1 * var(--spacing5)); z-index: 1; background: var(--slateSurfaceWhite); }
 /* Header-only Table: no card chrome, just a divider under it */
 .notif__allrow .hot-table-wrap { border-color: transparent; border-radius: 0; border-bottom-color: var(--slateBorderMild); background: transparent; }
 .notif__allrow .hot-table__th { background: transparent; border-bottom: 0; }

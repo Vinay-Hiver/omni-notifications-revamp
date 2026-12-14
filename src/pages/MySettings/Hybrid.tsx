@@ -90,15 +90,12 @@ export function HybridSettings({ value, onChange, onSilentChange }: { value?: Me
   const testDesktop = () => {
     new Notification('Hiver', { body: 'This is a test notification.' })
     setSent(true)
-    window.setTimeout(() => setSent(false), 2000)
+    window.setTimeout(() => setSent(false), 5000)
   }
 
   return (
     <section className="notif__section">
-      <SectionTitle
-        title="Notification settings"
-        text={<>Choose how notifications reach you. <a className="hy__link text-body-md-regular" href={help} target="_blank" rel="noreferrer">Learn more <Icon name="newtab" size={14} /></a></>}
-      />
+      <SectionTitle title="Notification methods" text="Choose how notifications reach you" />
       {/* HOT has no banner component: tokens + Icon + ghost Button */}
       {denied && !bannerClosed && (
         <div className="hy__banner" role="alert">
@@ -130,12 +127,13 @@ export function HybridSettings({ value, onChange, onSilentChange }: { value?: Me
             <span className="text-body-md-medium hy__title">Desktop notifications</span>
             <span className="text-body-sm-regular hy__sub">
               {/* Not allowed: the denied line replaces the description */}
-              {!denied && 'Get notified, even when Hiver is in the background.'}
-              {methods.desktop && perm === 'granted' && (
-                <> {sent
-                  ? <span role="status">Test notification sent</span>
-                  : <button type="button" className="hy__link hy__link--quiet text-body-sm-regular" onClick={testDesktop}>Send test notification</button>}</>
-              )}
+              {!denied && !(methods.desktop && perm === 'granted' && sent) && 'Get notified, even when Hiver is in the background.'}
+              {methods.desktop && perm === 'granted' && (sent
+                ? (
+                  // 5 seconds, then back to the link
+                  <span role="status" className="hy__test-sent"><span className="hy__test-tick"><Icon name="tick" size={16} /></span>Test notification sent. Did not get it? <a className="hy__link text-body-sm-regular" href={help} target="_blank" rel="noreferrer">Troubleshoot notifications <Icon name="newtab" size={14} /></a></span>
+                )
+                : <> <button type="button" className="hy__link hy__link--quiet text-body-sm-regular" onClick={testDesktop}>Send test notification</button></>)}
               {denied && (bannerClosed
                 ? <>Notification permission denied. <a className="hy__link text-body-sm-medium" href={help} target="_blank" rel="noreferrer">How to enable notifications <Icon name="newtab" size={14} /></a></>
                 : 'Notification permission denied.')}
