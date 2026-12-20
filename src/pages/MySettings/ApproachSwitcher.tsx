@@ -5,14 +5,17 @@ import { Popover } from '../../components/Popover'
 import { Icon } from '../../icons'
 import type { Approach } from './NotificationSettings'
 
-/** Groups are split by a divider in the menu. */
+/** Groups are split by a divider in the menu. Only Channel first and Events first (built as Hybrid A) are shown. */
 export const APPROACH_GROUPS: { value: Approach; label: string }[][] = [
-  [{ value: 1, label: 'Channel first' }],
-  // Event first - B (3) is hidden from the menu; it still opens at /approach-3
-  [{ value: 2, label: 'Event first' }],
-  [{ value: 4, label: 'Hybrid A' }, { value: 5, label: 'Hybrid B' }],
+  [{ value: 1, label: 'Channel first' }, { value: 4, label: 'Events first' }],
 ]
-const ALL = [...APPROACH_GROUPS.flat(), { value: 3 as Approach, label: 'Event first - B' }]
+/** Hidden from the menu; their code stays and they still open by address (/approach-2, -3, -5). */
+const HIDDEN: { value: Approach; label: string }[] = [
+  { value: 2, label: 'Event first - A' },
+  { value: 3, label: 'Event first - B' },
+  { value: 5, label: 'Hybrid B' },
+]
+const ALL = [...APPROACH_GROUPS.flat(), ...HIDDEN]
 
 export function ApproachSwitcher({ value, onChange }: { value: Approach; onChange: (a: Approach) => void }) {
   const [open, setOpen] = useState(false)
