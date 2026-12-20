@@ -104,15 +104,17 @@
 .notif__restore { display: inline-flex; }
 /* Sound modal, radio layout (RADIO_LAYOUT in NotificationParts.tsx): each radio shows only its own options */
 .notif__sound--radio { overflow: visible; border: 0; border-radius: 0; background: none; }
-.notif__radio-opt { display: flex; flex-direction: column; padding: var(--spacing2) 0; }
+.notif__radio-opt { display: flex; flex-direction: column; padding: var(--spacing25) 0; }
 .notif__radio-opt:first-child { padding-top: 0; }
 .notif__radio-opt:last-child { padding-bottom: 0; }
-.notif__radio-body { padding: var(--spacing2) 0 0 22px; }
+.notif__radio-body { padding: var(--spacing2) 0 0 22px; transition: padding-top 280ms cubic-bezier(0.22, 1, 0.36, 1); }
+/* A closed option takes no space: its body's top padding goes too, so the two options sit exactly 20px apart (10 + 10) */
+.notif__collapse:not(.notif__collapse--open) .notif__radio-body { padding-top: 0; }
 /* Options open and close by animating their height (grid 0fr to 1fr), so the modal grows and shrinks smoothly */
 .notif__collapse { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease, visibility 0s linear 280ms; }
 .notif__collapse > * { min-height: 0; overflow: hidden; }
 .notif__collapse--open { grid-template-rows: 1fr; opacity: 1; visibility: visible; transition-delay: 0s; }
-@media (prefers-reduced-motion: reduce) { .notif__collapse { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .notif__collapse, .notif__radio-body { transition: none; } }
 .notif__radio-body .notif__sound-table { margin: 0; }
 .notif__sound.notif__sound--plain.notif__sound--radio { gap: 0; }
 .notif__tone-menu { margin-top: 5px; } /* Popover overlaps the button by 3px; this leaves a 2px gap */
