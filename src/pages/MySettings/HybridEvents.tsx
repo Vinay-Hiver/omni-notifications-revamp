@@ -65,7 +65,7 @@ export function HybridEventCards({ off, silent, inline = false }: DeliveryLock &
                       <>
                         <span className="text-body-sm-regular ef__desc ef__dot" aria-hidden>·</span>
                         {/* Shown on row hover or focus, like Event first - A (ef__edit / ef__dot); HOT has no link-style Button */}
-                        <button type="button" className="text-body-sm-medium ef__link ef__edit" aria-expanded={inline ? open : undefined} aria-label={`Customize ${NOTIFICATION_EVENTS[r.id].name} per channel`} onClick={() => startEdit(r.id)}>Customize per channel</button>
+                        <button type="button" className="text-body-sm-medium ef__link ef__edit" aria-expanded={inline ? open : undefined} aria-label={`Set ${NOTIFICATION_EVENTS[r.id].name} per channel`} onClick={() => startEdit(r.id)}>Set per channel</button>
                       </>
                     )}
                   </span>
@@ -220,7 +220,7 @@ export function HybridEventList({ off, silent }: DeliveryLock) {
                           {/* Shown on hover of the row (and while open or focused); HOT has no link-style Button */}
                           <span className="hyb__reveal">
                             <span className="text-body-sm-regular ef__desc ef__dot" aria-hidden>·</span>
-                            <button type="button" className="text-body-sm-medium ef__link" aria-expanded={isOpen} aria-label={isOpen ? `Close channels for ${NOTIFICATION_EVENTS[id].name}` : `Customize ${NOTIFICATION_EVENTS[id].name} per channel`} onClick={() => setOpen(isOpen ? null : id)}>{isOpen ? 'Close' : 'Customize per channel'}</button>
+                            <button type="button" className="text-body-sm-medium ef__link" aria-expanded={isOpen} aria-label={isOpen ? `Close channels for ${NOTIFICATION_EVENTS[id].name}` : `Set ${NOTIFICATION_EVENTS[id].name} per channel`} onClick={() => setOpen(isOpen ? null : id)}>{isOpen ? 'Close' : 'Set per channel'}</button>
                           </span>
                         </>
                       )}

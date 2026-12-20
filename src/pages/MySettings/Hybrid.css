@@ -80,7 +80,7 @@
 .hyb__card .ef__stack { padding: 0; }
 /* While its channels are open, the notification's whole section gets a subtle tint; the channel list shares it */
 .hyb__card--open { background: var(--slateSurfaceSubtle); }
-/* "Customize per channel" appears on hover of the row; stays while open or keyboard-focused */
+/* "Set per channel" appears on hover of the row; stays while open or keyboard-focused */
 .hyb__reveal { display: inline-flex; align-items: center; gap: inherit; opacity: 0; transition: opacity 120ms ease; }
 /* :focus-visible, not :focus-within: after a mouse click the link keeps focus, which kept it showing */
 .hyb__card:hover .hyb__reveal, .hyb__card--open .hyb__reveal, .hyb__reveal:has(:focus-visible) { opacity: 1; }
