@@ -161,7 +161,7 @@ function EventModal({ id, draft, off, silent, onChange, onCancel, onSave }: Deli
     // HOT Modal is only the panel: same dimmed layer as the sound modal; clicking outside cancels
     <div className="hy__overlay" onClick={(e) => { if (e.target === e.currentTarget) onCancel() }}>
       <Modal
-        title="Customise by channel"
+        title="Set per channel"
         width={500}
         onClose={onCancel}
         actions={<><Button variant="secondary" size="sm" onClick={onCancel}>Cancel</Button><Button variant="primary" size="sm" onClick={onSave}>Save</Button></>}
